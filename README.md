@@ -32,6 +32,9 @@ Open **http://localhost:8080**. All web requests use the same origin:
 | `/bitcoin-explorer/` | Static explorer introduction |
 | `/bitcoin-wallet/` | Static wallet introduction |
 | `/tools/` | Static tool directory |
+| `/tools/<tool-name>/` | 40 planned tool landing pages; no inputs or operations |
+| `/brand-assets/` | Carbon palette, typography and downloadable logo/icon |
+| `/sitemap.xml`, `/robots.txt`, `/llms.txt` | Search and machine-readable discovery |
 | `/app/` | React app preview |
 | `/app/explorer/`, `/app/wallet/`, `/app/tools/` | Lazy-loaded app sections |
 | `/api/v1/health` | API liveness: `{"status":"ok"}` |
@@ -137,10 +140,46 @@ caches, logs and common key/credential files. `.env.example` is safe to commit
 and contains no password. Ignore rules do not protect secrets in already
 tracked files or arbitrarily named files; review changes before committing.
 
-All preview pages use `noindex` until they have useful finished content. Wallet
-pages accept no secrets. Seed phrases and private keys must always stay on the
+The seven marketing/resource pages are indexable. All 40 planned tool pages,
+the original `/tools/btc-to-satoshi/` compatibility page, and React app previews
+remain `noindex`. The sitemap contains only the seven indexable canonical URLs;
+it excludes unfinished tools and app pages. Wallet pages accept no secrets.
+Seed phrases and private keys must always stay on the
 user's device. Read `AGENTS.md` and `ARCHITECTURE.md` before making changes;
 architecture changes require explicit user approval.
+
+## Carbon design and static content
+
+The default theme is **QBitcoin Carbon**: charcoal surfaces, off-white text,
+Bitcoin orange actions, and 8px card corners. Inter and JetBrains Mono are
+locally hosted Latin subsets with `font-display: swap` and bundled OFL notices.
+There are no marketing-page scripts, analytics, remote fonts or image libraries.
+Light mode is a later addition. The logo is a generated transparent bitmap;
+the wordmark is live text. Downloads and usage guidance are at `/brand-assets/`.
+
+Edit the shared theme in `frontend/site/assets/site.css`. Marketing content,
+the 40-tool catalog, sitemap and Markdown summaries come from
+`frontend/scripts/build-site.mjs`. After editing that source, regenerate with:
+
+```sh
+npm --prefix frontend run site:build
+```
+
+Generated HTML and Markdown are source assets, served directly in
+development and copied unchanged into the build. `npm run build` regenerates
+them automatically; no generator runs in the browser. Vite discovers existing
+static directory indexes at startup. Restart after adding a new route.
+
+The homepage and app previews use clearly labeled sample blockchain rows and
+wallet balances. Wallet buttons are disabled, and landing pages do not accept
+inputs. Multi-chain tools are roadmap entries, not a claim of chain support.
+Tool availability must be reviewed before removing `noindex` and adding a tool
+to the sitemap. No provider, wallet or cryptographic functionality was added
+by this design work.
+
+`llms.txt` links to concise Markdown versions of the public pages following the
+[llms.txt proposal](https://llmstxt.org/). Sitemap generation follows
+[Google’s canonical URL guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
 
 Stack references: [Vite](https://vite.dev/guide/),
 [React lazy loading](https://react.dev/reference/react/lazy),
@@ -148,4 +187,3 @@ Stack references: [Vite](https://vite.dev/guide/),
 [SQLx](https://docs.rs/sqlx/0.8.6/sqlx/),
 [Redis client](https://docs.rs/redis/1.7.1/redis/), and
 [Docker Compose lifecycle](https://docs.docker.com/reference/cli/docker/compose/up/).
-

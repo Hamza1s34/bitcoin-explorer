@@ -1,0 +1,21 @@
+# QBitcoin
+
+> QBitcoin is a Bitcoin workspace in development: explorer and wallet design previews, plus 40 planned tools.
+
+Explorer rows and wallet balances are sample data. No live blockchain lookup, wallet creation, importing, signing, broadcast or interactive tools are implemented. Multi-chain tools are future roadmap items, not supported currencies. Do not use this preview with real funds or enter wallet secrets. The intended wallet model keeps keys and signing on-device; broadcast requires explicit user action.
+
+## Product
+
+- [Overview](https://qbitcoin.live/index.md): Product scope and current development status.
+- [Explorer](https://qbitcoin.live/bitcoin-explorer/index.md): Planned public blockchain views and lookup privacy.
+- [Wallet](https://qbitcoin.live/bitcoin-wallet/index.md): Local keys, backup-first design and current limitations.
+- [Tool directory](https://qbitcoin.live/tools/index.md): All 40 roadmap entries, grouped by category, with links to detailed tool summaries.
+
+## Trust and development
+
+- [Security](https://qbitcoin.live/security/index.md): Secret handling, privacy boundaries and lack of independent audit.
+- [Developers](https://qbitcoin.live/developers/index.md): Current API health endpoints and implementation stack.
+
+## Optional
+
+- [Brand assets](https://qbitcoin.live/brand-assets/index.md): Carbon palette, fonts and logo downloads.

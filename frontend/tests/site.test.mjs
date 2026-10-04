@@ -19,13 +19,14 @@ test('public pages are static, accessible and have unique metadata', () => {
   const descriptions = new Set();
   const canonicals = new Set();
   const files = htmlFiles(site);
-  assert.equal(files.length, 8);
+  assert.equal(files.length, 48);
   for (const file of files) {
     const html = readFileSync(file, 'utf8');
     assert.match(html, /<html lang="en">/);
     assert.equal((html.match(/<h1>/g) ?? []).length, 1, file);
     assert.match(html, /<main id="main">/);
-    assert.match(html, /name="robots" content="noindex, follow"/);
+    const isToolOverview = file.includes(`${join('site', 'tools')}/`) && file !== join(site, 'tools/index.html');
+    assert.match(html, new RegExp(`name="robots" content="${isToolOverview ? 'noindex' : 'index'}, follow"`));
     assert.doesNotMatch(html, /<script\b|<iframe\b|<input\b/i);
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     const description = html.match(/name="description" content="([^"]+)"/)?.[1];
@@ -35,6 +36,9 @@ test('public pages are static, accessible and have unique metadata', () => {
     titles.add(title); descriptions.add(description); canonicals.add(canonical);
     const relative = file.slice(site.length).replace(/index\.html$/, '');
     assert.equal(canonical, `https://qbitcoin.live${relative}`);
+    for (const [, src] of html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
+      assert.ok(existsSync(join(site, src)), `${file}: ${src}`);
+    }
   }
 });
 
@@ -69,3 +73,30 @@ test('app entries are noindex and wallet preview accepts no secrets', () => {
   assert.doesNotMatch(wallet, /<input\b|<textarea\b|localStorage|sessionStorage|fetch\(/);
 });
 
+test('sitemap includes exactly indexable canonical pages and robots advertises it', () => {
+  const sitemap = readFileSync(join(site, 'sitemap.xml'), 'utf8');
+  const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  const expected = htmlFiles(site).filter(file => readFileSync(file, 'utf8').includes('content="index, follow"'))
+    .map(file => readFileSync(file, 'utf8').match(/rel="canonical" href="([^"]+)"/)[1]);
+  assert.deepEqual(listed.toSorted(), expected.toSorted());
+  assert.equal(new Set(listed).size, listed.length);
+  assert.equal(listed.length, 7);
+  assert.ok(listed.every(url => !url.includes('/app/') && !url.includes('/tools/bitcoin-')));
+  assert.match(readFileSync(join(site, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/qbitcoin.live\/sitemap.xml/);
+});
+
+test('LLM overview has resolvable markdown summaries and truthful availability', () => {
+  const llms = readFileSync(join(site, 'llms.txt'), 'utf8');
+  assert.match(llms, /^# QBitcoin\n\n> /);
+  assert.match(llms, /No live blockchain lookup/);
+  assert.match(llms, /not supported currencies/);
+  for (const [, url] of llms.matchAll(/\]\((https:\/\/qbitcoin.live\/[^)]*)\)/g)) {
+    const path = join(site, new URL(url).pathname);
+    assert.ok(existsSync(path), url);
+    assert.match(readFileSync(path, 'utf8'), /^# /);
+  }
+  const directory = readFileSync(join(site, 'tools/index.html'), 'utf8');
+  assert.equal((directory.match(/class="directory-card"/g) ?? []).length, 40);
+  const brain = readFileSync(join(site, 'tools/brain-wallet-generator/index.html'), 'utf8');
+  assert.match(brain, /Brain wallets are unsafe for real funds/);
+});

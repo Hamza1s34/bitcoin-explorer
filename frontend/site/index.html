@@ -3,29 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="QBitcoin development preview for a Bitcoin explorer, non-custodial wallet and Bitcoin tools.">
-  <meta name="robots" content="noindex, follow">
+  <meta name="description" content="Explore QBitcoin’s Bitcoin explorer and wallet previews, browse 40 planned tools, and learn the privacy-first design behind the Bitcoin workspace.">
+  <meta name="robots" content="index, follow">
   <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#090B0F">
+  <meta property="og:title" content="QBitcoin — Bitcoin, Without the Noise">
+  <meta property="og:description" content="Explore QBitcoin’s Bitcoin explorer and wallet previews, browse 40 planned tools, and learn the privacy-first design behind the Bitcoin workspace.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://qbitcoin.live/">
+  <meta property="og:image" content="https://qbitcoin.live/assets/brand/qbitcoin-mark.png">
+  <meta property="og:image:alt" content="QBitcoin orange Q brand mark">
   <link rel="canonical" href="https://qbitcoin.live/">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/site.css">
-  <title>QBitcoin — Bitcoin Explorer, Wallet & Tools</title>
+  <link rel="describedby" href="/llms.txt">
+  <link rel="alternate" type="text/markdown" href="/index.md">
+  <title>QBitcoin — Bitcoin, Without the Noise</title>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header>
-    <a class="brand" href="/">QBitcoin</a>
-    <nav aria-label="Main navigation">
-      <a href="/bitcoin-explorer/">Explorer</a>
-      <a href="/bitcoin-wallet/">Wallet</a>
+    <a class="brand" href="/"><img src="/assets/brand/qbitcoin-mark-128.webp" width="36" height="36" alt=""><span>QBitcoin</span></a>
+    <nav aria-label="Main navigation"><a href="/bitcoin-explorer/">Explorer</a>
       <a href="/tools/">Tools</a>
-      <a href="/app/">Open app</a>
-    </nav>
+      <a href="/bitcoin-wallet/">Wallet</a>
+      <a href="/developers/">Developers</a></nav>
+    <a class="header-action" href="/app/">Open app preview <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
   </header>
   <main id="main">
-    <h1>Bitcoin Explorer, Wallet & Tools</h1>
-    <p>Explore the QBitcoin development preview. Features are being built and are not ready for use with real funds.</p><ul><li><a href="/bitcoin-explorer/">Bitcoin Explorer</a></li><li><a href="/bitcoin-wallet/">Bitcoin Wallet</a></li><li><a href="/tools/">Bitcoin Tools</a></li></ul>
+
+<section class="hero"><div class="hero-copy"><p class="eyebrow">The Bitcoin workspace</p><h1>Explore Bitcoin.<br><span>Without the noise.</span></h1><p>A clearer view of Bitcoin. An explorer, a wallet, and a focused toolkit — designed to put you in control.</p><div class="actions"><a class="button" href="/bitcoin-explorer/">Explore Bitcoin<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="button secondary" href="/tools/">View tools<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><p class="fine-print"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5zM8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg> Development preview. No real funds or wallet secrets.</p></div><div class="terminal" aria-label="Explorer interface preview with illustrative sample data">
+  <div class="terminal-head"><span class="terminal-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M8 9v10"/></svg> Bitcoin Explorer</span><span class="tag info">Sample data</span></div>
+  <div class="terminal-body">
+    <div class="search-preview"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0"/></svg><span>Transaction, address or block</span><span class="tag">Preview</span></div>
+    <div class="preview-heading"><span>Recent blocks</span><span class="mono muted">Illustrative mainnet view</span></div>
+    <div class="block-chain"><div class="block"><span>BLOCK</span><b>924,178</b><span>2,150 txs</span></div><div class="block"><span>BLOCK</span><b>924,179</b><span>2,841 txs</span></div><div class="block"><span>BLOCK</span><b>924,180</b><span>1,906 txs</span></div><div class="block"><span>BLOCK</span><b>924,181</b><span>3,122 txs</span></div><div class="block"><span>BLOCK</span><b>924,182</b><span>3,241 txs</span></div></div>
+    <dl class="preview-metrics"><div><dt>Latest block</dt><dd class="mono">924,182</dd></div><div><dt>Transactions</dt><dd class="mono">3,241</dd></div><div><dt>Block size</dt><dd class="mono">1.78 MB</dd></div></dl>
+    <div class="preview-heading"><span>Recent transactions</span><span class="tag">Demo</span></div>
+    <div class="table-wrap"><table><caption class="fine-print">Illustrative transaction rows · no live lookup</caption><thead><tr><th scope="col">Transaction ID</th><th scope="col">Amount</th><th scope="col">Fee rate</th></tr></thead><tbody><tr><td>bc38f8…e991</td><td>0.8200 BTC</td><td>4 sat/vB</td></tr><tr><td>8fac21…1aa2</td><td>0.0130 BTC</td><td>7 sat/vB</td></tr><tr><td>a0e419…8c31</td><td>0.0412 BTC</td><td>5 sat/vB</td></tr></tbody></table></div>
+  </div><div class="terminal-foot"><span>Product design preview</span><span>No live blockchain connection</span></div>
+</div></section>
+<div class="principles"><div class="principle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10a5 5 0 1 1-10 0 5 5 0 0 1 10 0m-1 3 8 8m-3-3 2-2m-5-1 2-2"/></svg><span>Non-custodial by design<small>Local keys. Deliberate actions.</small></span></div><div class="principle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><span>40 tools on the roadmap<small>A dedicated page for each.</small></span></div><div class="principle"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7v5c0 5 9 9 9 9s9-4 9-9V7zM8 12l3 3 5-6"/></svg><span>Clarity comes first<small>No trackers on these pages.</small></span></div></div>
+<section class="section"><div class="section-head"><div><p class="eyebrow">One coherent workspace</p><h2>Less noise. More Bitcoin.</h2><p>From the first lookup to the details that matter.</p></div><span class="tag">In development</span></div><div class="grid-three"><article class="product-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18v14H3zM3 9h18M8 9v10"/></svg><h3>Bitcoin Explorer</h3><p>A focused view of blocks, transactions and public addresses. Inspect the explorer design and follow its development.</p><a class="text-link" href="/bitcoin-explorer/">Explore the explorer<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article><article class="product-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h16v4H3zM3 10v9h18V9h-6v6h6m-3-3h.01"/></svg><h3>Your keys. Your control.</h3><p>A wallet designed around local keys, clear backups and deliberate actions. Preview the non-custodial approach.</p><a class="text-link" href="/bitcoin-wallet/">Meet the wallet<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article><article class="product-card"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><h3>A sharper Bitcoin toolkit.</h3><p>40 planned utilities for understanding transactions, inspecting formats and working with Bitcoin data.</p><a class="text-link" href="/tools/">Browse the tools<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></article></div></section>
+<section class="section"><div class="section-head"><div><p class="eyebrow">The toolkit</p><h2>Small tools. Useful answers.</h2><p>Explore the first utilities on our roadmap.</p></div><a class="text-link" href="/tools/">All 40 planned tools<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div class="tool-grid"><a class="tool-link" href="/tools/bitcoin-transaction-decoder/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><span>Raw Transaction Decoder<small>Planned tool · read the overview</small></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="tool-link" href="/tools/bitcoin-fee-estimator/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><span>Bitcoin Fee Estimator<small>Planned tool · read the overview</small></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="tool-link" href="/tools/psbt-decoder/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><span>PSBT Decoder<small>Planned tool · read the overview</small></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="tool-link" href="/tools/bitcoin-utxo-checker/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><span>UTXO Checker<small>Planned tool · read the overview</small></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="tool-link" href="/tools/bitcoin-address-validator/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><span>Bitcoin Address Validator<small>Planned tool · read the overview</small></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a><a class="tool-link" href="/tools/btc-satoshi-converter/"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><span>BTC to Satoshi Converter<small>Planned tool · read the overview</small></span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div></section>
+<section class="section trust-section"><div><p class="eyebrow">A considered foundation</p><h2>Your keys.<br>Your Bitcoin.</h2><p>The wallet architecture starts with a simple boundary: sensitive material belongs on your device.</p><a class="text-link" href="/security/">Read the security model<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></div><div class="trust-list"><div class="trust-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 10a5 5 0 1 1-10 0 5 5 0 0 1 10 0m-1 3 8 8m-3-3 2-2m-5-1 2-2"/></svg><div><h3>Keys stay local</h3><p>The planned wallet generates keys and signs on-device. Secrets must never reach the backend.</p></div></div><div class="trust-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><div><h3>You make the final call</h3><p>Transaction review and explicit confirmation come before any broadcast.</p></div></div><div class="trust-item"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-5 5 5 5m8-10 5 5-5 5M14 3l-4 18"/></svg><div><h3>Standards, not shortcuts</h3><p>Established Bitcoin formats and reviewed libraries guide the implementation.</p></div></div></div></section>
+<section class="cta-section"><div><h2>Built for the curious. And the precise.</h2><p>See what exists today, and what comes next.</p></div><a class="button secondary" href="/developers/">Developer resources<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></section>
   </main>
-  <footer><a href="/security/">Security</a> · <a href="/developers/">Developers</a> · Development preview</footer>
+  <footer>
+    <div class="footer-top"><div><a class="brand" href="/"><img src="/assets/brand/qbitcoin-mark-128.webp" width="36" height="36" alt=""><span>QBitcoin</span></a><p>Bitcoin infrastructure, simplified.</p></div>
+      <div class="footer-links"><a href="/bitcoin-explorer/">Explorer</a><a href="/bitcoin-wallet/">Wallet</a><a href="/tools/">Tools</a><a href="/security/">Security</a><a href="/developers/">Developers</a><a href="/brand-assets/">Brand assets</a></div>
+    </div>
+    <div class="footer-bottom"><span>© QBitcoin · Built with clarity. Designed for Bitcoin.</span><span>Development preview<a href="/sitemap.xml">Sitemap</a><a href="/llms.txt">llms.txt</a></span></div>
+  </footer>
 </body>
 </html>
-
