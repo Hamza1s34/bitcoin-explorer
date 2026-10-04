@@ -91,13 +91,24 @@ dev                     One-command start/stop launcher
 There is no application database schema yet. Add migrations when a feature
 actually needs persistent data. Authentication and the wallet application are not implemented. The tool pages implement local key derivation/message signing and an explicitly confirmed broadcaster; see [backend/TOOLS.md](backend/TOOLS.md) for supported behavior, tests and WASM builds.
 Explorer RPC uses PublicNode with Tatum fallback. Free Blockstream Esplora supplies
-address summaries and confirmed history. Amounts are decimal satoshi strings.
+address summaries, confirmed history and recent block summaries (RPC fallback). Amounts are decimal satoshi strings.
+The dashboard has ten recent blocks and ten transactions from the latest block,
+with details opening above it. Difficulty adjustment is estimated from epoch
+block timestamps; average block time uses the available ten-block window.
+CoinMarketCap’s official keyless endpoint supplies BTC/USD, circulation, market
+cap and volume, with CoinLore as a fallback; Kraken supplies
+24 hours of hourly closes (current hour provisional) through
+`GET /api/v1/explorer/market`. Each feed is labeled separately.
+Transaction outputs decode OP_RETURN pushed bytes with rust-bitcoin and show hex
+and readable UTF-8 as plain text. Binary/protocol data stays hex. Script and
+payload previews are each capped at 2,048 bytes with an explicit truncation label;
+malformed pushes and non-data opcodes show a decoding error.
 Explorer pages fetch on navigation or explicit Refresh; there is no background polling.
 
 Explorer cache keys use `qb:explorer:v1:mainnet:` followed by the overview,
 height, block hash, transaction ID plus optional block hint, or address plus
-history cursor. All currently expire after 15 seconds; expired entries are not
-served. Failed requests are not cached, and cache outages return HTTP 503.
+history cursor. Network/entity caches expire after 15 seconds; `market:quote` after 60 seconds
+and `market:chart` after 300 seconds. Expired entries are not served. Failed requests are not cached, and cache outages return HTTP 503.
 Pagination slices the cached block or transaction data. Identical misses are
 coalesced in-process; upstream requests share a four-request concurrency limit.
 The Redis-backed quota allows 120 requests per 60 seconds per connected peer.
@@ -136,6 +147,8 @@ After starting the stack, verify the explorer browser UI with API fixtures:
 npm --prefix frontend run test:browser
 # Include actual provider-backed browser flows:
 EXPLORER_TEST_LIVE=1 npm --prefix frontend run test:browser
+# Isolated Redis + real providers; requires redis-server and network access:
+cargo test --manifest-path backend/Cargo.toml --test explorer_live -- --ignored --nocapture
 ```
 
 These checks use a separate headless Chrome profile. Set `CHROME_BIN` if Chrome

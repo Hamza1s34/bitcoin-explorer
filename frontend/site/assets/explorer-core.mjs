@@ -27,6 +27,30 @@ export function number(value) {
   return value.toLocaleString('en-US');
 }
 
+/** Group decimal strings without losing precision; round only displayed fractional digits.
+ * @param {string} value @param {number} [digits] */
+export function decimal(value, digits = 2) {
+  if (typeof value !== 'string' || !/^\d{1,24}(?:\.\d{1,18})?$/.test(value) || !Number.isInteger(digits) || digits < 0 || digits > 8) throw new ApiError(502);
+  const [whole, fraction = ''] = value.split('.');
+  const scale = 10n ** BigInt(digits);
+  const rounded = BigInt(whole) * scale + BigInt((fraction + '0'.repeat(digits + 1)).slice(0, digits + 1)) / 10n
+    + (Number(fraction[digits] ?? '0') >= 5 ? 1n : 0n);
+  return (rounded / scale).toLocaleString('en-US') + (digits ? '.' + (rounded % scale).toString().padStart(digits, '0') : '');
+}
+
+/** @param {string} value @returns {string} */
+export function compact(value) {
+  decimal(value);
+  const [whole, fraction = ''] = value.split('.');
+  const units = ['', 'thousand', 'million', 'billion', 'trillion', 'quadrillion', 'quintillion', 'sextillion'];
+  const group = Math.min(Math.floor((BigInt(whole).toString().length - 1) / 3), units.length - 1);
+  if (!group) return decimal(value);
+  const divisor = 10n ** BigInt(group * 3);
+  const shifted = `${BigInt(whole) / divisor}.${(BigInt(whole) % divisor).toString().padStart(group * 3, '0')}${fraction}`;
+  const [head, tail] = shifted.split('.');
+  return `${decimal(head + '.' + tail.slice(0,3))} ${units[group]}`;
+}
+
 /** @param {number} value */
 export function time(value) {
   if (!Number.isSafeInteger(value) || value <= 0 || value > 8_640_000_000_000) throw new Error('Invalid time');

@@ -1,5 +1,6 @@
 //! Mainnet explorer service, bounded public data caches and API routes.
 
+mod market;
 pub mod models;
 
 use crate::{
@@ -133,14 +134,62 @@ impl Explorer {
         ))
     }
 
+    async fn recent_blocks(&self, height: u32) -> Vec<Snapshot<BlockSummary>> {
+        // One small indexed response avoids ten simultaneous RPC requests for the same list.
+        if let Ok(blocks) = self
+            .providers
+            .indexed::<Vec<IndexedBlock>, _>(&format!("blocks/{height}"), |values| {
+                values.len() == 10.min(height as usize + 1)
+                    && values.iter().enumerate().all(|(index, value)| {
+                        height
+                            .checked_sub(index as u32)
+                            .is_some_and(|expected| value.valid(expected))
+                    })
+            })
+            .await
+        {
+            return blocks
+                .into_iter()
+                .map(|value| {
+                    Snapshot::new(
+                        Source::Blockstream,
+                        BlockSummary {
+                            hash: value.id,
+                            height: value.height,
+                            time: value.timestamp,
+                            transactions: value.tx_count,
+                        },
+                    )
+                })
+                .collect();
+        }
+        // The existing RPC providers remain a bounded fallback when indexing is unavailable.
+        let (a, b, c, d, e, f, g, h, i, j) = tokio::join!(
+            self.stats(Some(height)),
+            self.stats(height.checked_sub(1)),
+            self.stats(height.checked_sub(2)),
+            self.stats(height.checked_sub(3)),
+            self.stats(height.checked_sub(4)),
+            self.stats(height.checked_sub(5)),
+            self.stats(height.checked_sub(6)),
+            self.stats(height.checked_sub(7)),
+            self.stats(height.checked_sub(8)),
+            self.stats(height.checked_sub(9))
+        );
+        [a, b, c, d, e, f, g, h, i, j]
+            .into_iter()
+            .flatten()
+            .collect::<Vec<_>>()
+    }
+
     pub async fn overview(&self) -> Result<Overview, Error> {
-        self.cached("overview".into(), 15, async {
+        self.cached("overview:dashboard".into(), 15, async {
             let chain = self
                 .providers
                 .rpc::<RpcChain, _>(Method::ChainInfo, json!([]), RpcChain::valid)
                 .await?;
             let height = chain.value.blocks;
-            let (mempool, fees, blocks) = tokio::join!(
+            let (mempool, fees, blocks, latest, epoch) = tokio::join!(
                 self.providers
                     .rpc::<RpcMempool, _>(Method::MempoolInfo, json!([]), |value| value.loaded
                         && value.size <= 10_000_000
@@ -149,18 +198,34 @@ impl Explorer {
                     let (a, b, c) = tokio::join!(self.fee(2), self.fee(6), self.fee(12));
                     [a, b, c].into_iter().flatten().collect::<Vec<_>>()
                 },
-                async {
-                    let (a, b, c, d, e, f) = tokio::join!(
-                        self.stats(Some(height)),
-                        self.stats(height.checked_sub(1)),
-                        self.stats(height.checked_sub(2)),
-                        self.stats(height.checked_sub(3)),
-                        self.stats(height.checked_sub(4)),
-                        self.stats(height.checked_sub(5))
-                    );
-                    [a, b, c, d, e, f].into_iter().flatten().collect::<Vec<_>>()
-                },
+                self.recent_blocks(height),
+                // Do not nest sharded cache locks inside the overview cache lock.
+                self.providers.rpc::<RpcBlock, _>(
+                    Method::Block,
+                    json!([chain.value.bestblockhash, 1]),
+                    |value| value.valid(&chain.value.bestblockhash)
+                        && value.header.height == height
+                ),
+                self.stats(Some(height - height % 2016)),
             );
+            let recent_transactions = latest.as_ref().ok().map(|tip| Snapshot {
+                network: "mainnet".into(),
+                source: tip.source,
+                updated_at: crate::providers::now(),
+                data: RecentTransactions {
+                    block_hash: tip.value.header.hash.clone(),
+                    height: tip.value.header.height,
+                    txids: tip.value.tx.iter().take(10).cloned().collect(),
+                },
+            });
+            let adjustment = epoch
+                .zip(blocks.iter().find(|block| block.data.height == height))
+                .map(|(first, tip)| {
+                    Snapshot::new(
+                        tip.source,
+                        Adjustment::from_times(height, first.data.time, tip.data.time),
+                    )
+                });
             let mut warnings = Vec::new();
             if mempool.is_err() {
                 warnings.push("mempool_unavailable".into());
@@ -168,8 +233,14 @@ impl Explorer {
             if fees.len() < 3 {
                 warnings.push("some_fee_estimates_unavailable".into());
             }
-            if blocks.len() < 6.min(height as usize + 1) {
+            if blocks.len() < 10.min(height as usize + 1) {
                 warnings.push("some_blocks_unavailable".into());
+            }
+            if recent_transactions.is_none() {
+                warnings.push("recent_transactions_unavailable".into());
+            }
+            if adjustment.is_none() {
+                warnings.push("adjustment_unavailable".into());
             }
             Ok(Overview {
                 chain: Snapshot::new(
@@ -191,6 +262,8 @@ impl Explorer {
                 }),
                 fees,
                 blocks,
+                recent_transactions,
+                adjustment,
                 warnings,
             })
         })
@@ -496,6 +569,10 @@ pub fn router() -> Router<AppState> {
             get(|State(state): State<AppState>| async move {
                 deadline(state.explorer.overview()).await
             }),
+        )
+        .route(
+            "/api/v1/explorer/market",
+            get(|State(state): State<AppState>| async move { deadline(state.explorer.market()).await }),
         )
         .route(
             "/api/v1/explorer/search",

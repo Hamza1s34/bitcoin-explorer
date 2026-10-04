@@ -1,3 +1,4 @@
+import { renderDashboard } from './explorer-dashboard.mjs';
 import { api, ApiError, btc, explorerUrl, number, readRoute, readSearchQuery, searchInput, snapshot, time } from './explorer-core.mjs';
 /** @typedef {import('./explorer-types.js').Route} Route */
 /** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').Block>} BlockSnapshot */
@@ -5,13 +6,15 @@ import { api, ApiError, btc, explorerUrl, number, readRoute, readSearchQuery, se
 /** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').Address>} AddressSnapshot */
 /** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').AddressHistory>} HistorySnapshot */
 
+const dashboard = document.querySelector('#explorer-dashboard');
 const results = document.querySelector('#explorer-results');
 const status = document.querySelector('#explorer-status');
 const form = document.querySelector('#explorer-search');
 const input = document.querySelector('#explorer-query');
 const refresh = document.querySelector('#explorer-refresh');
-if (!(results instanceof HTMLElement) || !(status instanceof HTMLElement) || !(form instanceof HTMLFormElement)
+if (!(dashboard instanceof HTMLElement) || !(results instanceof HTMLElement) || !(status instanceof HTMLElement) || !(form instanceof HTMLFormElement)
   || !(input instanceof HTMLInputElement) || !(refresh instanceof HTMLButtonElement)) throw new Error('Missing explorer markup');
+const board = dashboard;
 const output = results, message = status, search = form, query = input, reload = refresh;
 /** @type {AbortController | undefined} */
 let active;
@@ -87,43 +90,6 @@ function confirmations(value) { return value < 0 ? 'Outside the active chain' : 
 /** @param {string} id @param {string} [hint] */
 function txLink(id, hint = '') { return link(explorerUrl('transaction',id,{block_hash:hint}),id); }
 
-/** @param {import('./explorer-types.js').Overview} data */
-function overview(data) {
-  const chain = snapshot(data.chain);
-  const network = panel('Network snapshot');
-  details(network, [ ['Latest block',link(explorerUrl('block',chain.data.best_block_hash),number(chain.data.height))],
-    ['Difficulty',chain.data.difficulty.toExponential(3)] ]);
-  source(chain,network);
-  if (data.mempool) {
-    const value = snapshot(data.mempool);
-    const pending = panel('Mempool');
-    details(pending,[['Pending transactions',number(value.data.transactions)],['Virtual size',`${(value.data.vbytes / 1_000_000).toFixed(2)} vMB`]]);
-    pending.append(element('p','A node’s mempool view can differ from another provider’s.'));
-    source(value,pending);
-  }
-  const fees = panel('Fee estimates');
-  fees.append(element('p','Conservative estimates; block arrival and inclusion are never guaranteed.'));
-  for (const estimate of data.fees) {
-    const value = snapshot(estimate), rate = value.data.sat_vb;
-    if (rate !== null && (!Number.isFinite(rate) || rate < 0)) throw new ApiError(502);
-    const row = element('div','','fee-estimate');
-    row.append(element('strong',`${number(value.data.requested_blocks)} block target`),
-      element('span',rate === null ? 'Estimate unavailable' : `${rate.toFixed(2)} sat/vB`));
-    row.append(element('small',`Returned target: ${number(value.data.estimated_blocks)} blocks`));
-    source(value,row); fees.append(row);
-  }
-  if (!data.fees.length) fees.append(element('p','Fee estimates are currently unavailable.'));
-  const blocks = panel('Latest blocks');
-  table(blocks,['Height','Transactions','Mined at (UTC)','Snapshot'],data.blocks.map(value => {
-    snapshot(value);
-    return [link(explorerUrl('block',value.data.hash),number(value.data.height)),number(value.data.transactions),time(value.data.time),`${value.source} · ${time(value.updated_at)}`];
-  }));
-  if (data.warnings.length) {
-    const warning = panel('Partial snapshot');
-    warning.append(element('p','Some network, block or fee data could not be loaded. Refresh to retry. Available data remains labeled with its source and timestamp.'));
-  }
-}
-
 /** @param {BlockSnapshot} value @param {Route} route */
 function block(value, route) {
   snapshot(value); const data = value.data, header = data.header;
@@ -160,6 +126,25 @@ function transaction(value, route) {
   const outputs = panel(`Outputs · ${number(data.output_count)} total`);
   table(outputs,['Output / destination','Value'],data.outputs.map(item =>
     [item.address ? link(explorerUrl('address',item.address),`${item.index} · ${item.address}`) : `${item.index} · ${item.kind}`,btc(item.value_sat)]));
+  for (const item of data.outputs) {
+    if (item.kind !== 'op_return') continue;
+    const note = element('details', '', 'op-return');
+    note.setAttribute('open','');
+    note.append(element('summary', `OP_RETURN · output ${number(item.index)}`));
+    outputs.append(note);
+    const value = item.op_return;
+    if (!value) { note.append(element('p','Decoded data is unavailable for this snapshot. Refresh to retry.')); continue; }
+    if (!/^(?:[a-f\d]{2}){0,2048}$/i.test(value.script_hex) || !/^(?:[a-f\d]{2}){0,2048}$/i.test(value.data_hex)
+      || value.text !== null && (typeof value.text !== 'string' || value.text.length > 2048)) throw new ApiError(502);
+    const text = element('pre', value.text ?? (value.data_bytes === 0 && !value.decode_error ? 'No data payload.' : 'Binary or non-text data. View the hex below.'), 'op-return-text');
+    text.setAttribute('dir','auto');
+    note.append(element('h3', value.text !== null ? 'UTF-8 text' : 'Data'), text);
+    details(note, [['Pushed data (hex)', value.data_hex || '(empty)'], ['Script (hex)',value.script_hex],
+      ['Payload', `${number(value.data_bytes)} bytes · ${number(value.push_count)} pushes, concatenated`], ['Script size',`${number(value.script_bytes)} bytes`]]);
+    if (value.decode_error) note.append(element('p','Script data could not be fully decoded: malformed push or non-data opcode. Raw script hex is shown; partial data is not a complete message.'));
+    if (value.truncated) note.append(element('p','Preview capped to 2,048 bytes per field. Larger payloads are truncated.'));
+    note.append(element('p','OP_RETURN data is public and unspendable. UTF-8 text is displayed as plain text; protocol payloads may need a separate decoder.'));
+  }
   /** @param {HTMLElement} node @param {'input'|'output'} part @param {number} offset @param {number|null} next */
   function navigation(node,part,offset,next) {
     /** @type {[string,string][]} */ const links = [];
@@ -215,7 +200,40 @@ async function run(operation) {
   }
 }
 
-async function load() {
+/** @type {AbortController | undefined} */
+let dashboardController;
+/** @type {Promise<void> | undefined} */
+let dashboardJob;
+/** @param {boolean} [force] */
+function loadDashboard(force = false) {
+  if (dashboardJob && !force) return dashboardJob;
+  dashboardController?.abort();
+  const controller = new AbortController(); dashboardController = controller;
+  const timer = setTimeout(() => controller.abort(), 30_000);
+  board.setAttribute('aria-busy','true');
+  dashboardJob = (async () => {
+    const [network, market] = await Promise.allSettled([
+      api('overview',controller.signal), api('market',controller.signal)
+    ]);
+    if (controller.signal.aborted) {
+      if (dashboardController === controller) renderDashboard(board,null,null);
+      throw new ApiError(503);
+    }
+    try {
+      renderDashboard(board, network.status === 'fulfilled' ? network.value : null, market.status === 'fulfilled' ? market.value : null);
+    } catch (error) {
+      renderDashboard(board, null, market.status === 'fulfilled' ? market.value : null);
+      throw error;
+    }
+    if (network.status === 'rejected') throw network.reason;
+  })().finally(() => {
+    clearTimeout(timer);
+    if (dashboardController === controller) board.setAttribute('aria-busy','false');
+  });
+  return dashboardJob;
+}
+/** @param {boolean} [force] */
+async function load(force = false) {
   await run(async signal => {
     if (location.search) document.querySelector('meta[name="robots"]')?.setAttribute('content','noindex, follow');
     const searchQuery = readSearchQuery(location.search);
@@ -228,8 +246,10 @@ async function load() {
     query.value = route.id;
     const robots = document.querySelector('meta[name="robots"]');
     robots?.setAttribute('content',route.kind === 'overview' ? 'index, follow' : 'noindex, follow');
-    if (route.kind === 'overview') overview(await api('overview',signal));
-    else if (route.kind === 'block') block(await api(`blocks/${route.id}?offset=${route.offset}`,signal),route);
+    if (route.kind === 'overview') { await loadDashboard(force); return; }
+    // Dashboard failures are visible there; entity lookups remain independent.
+    void loadDashboard(force).catch(() => {});
+    if (route.kind === 'block') block(await api(`blocks/${route.id}?offset=${route.offset}`,signal),route);
     else if (route.kind === 'transaction') {
       const params = new URLSearchParams({input_offset:String(route.inputOffset),output_offset:String(route.outputOffset)});
       if (route.blockHash) params.set('block_hash',route.blockHash);
@@ -263,6 +283,19 @@ search.addEventListener('submit',event => {
     await resolveSearch(query.value,signal);
   });
 });
-reload.addEventListener('click',() => { void load(); });
-window.addEventListener('pagehide',() => active?.abort());
+reload.addEventListener('click',() => { void load(true); });
+document.querySelector('.explorer-workspace')?.addEventListener('click', event => {
+  if (!(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const anchor = event.target instanceof Element ? event.target.closest('a') : null;
+  if (!(anchor instanceof HTMLAnchorElement) || anchor.target || anchor.hasAttribute('download')) return;
+  const url = new URL(anchor.href);
+  if (url.origin !== location.origin || url.pathname !== location.pathname) return;
+  event.preventDefault();
+  window.history.pushState(null,'',url);
+  void load();
+  output.focus({preventScroll:true});
+  output.scrollIntoView({block:'start'});
+});
+window.addEventListener('popstate',() => { void load(); });
+window.addEventListener('pagehide',() => { active?.abort(); dashboardController?.abort(); });
 void load();

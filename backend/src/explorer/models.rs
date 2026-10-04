@@ -2,7 +2,7 @@ use crate::{
     bitcoin as protocol,
     providers::{Error, Source, now},
 };
-use bitcoin::{Address, Network, Transaction};
+use bitcoin::{Address, Network, Script, Transaction, hex::DisplayHex, script::Instruction};
 use serde::{Deserialize, Serialize, de};
 
 // Decimal strings keep satoshi amounts exact in JavaScript, including lifetime totals.
@@ -72,8 +72,42 @@ pub struct Overview {
     pub mempool: Option<Snapshot<Mempool>>,
     pub fees: Vec<Snapshot<FeeEstimate>>,
     pub blocks: Vec<Snapshot<BlockSummary>>,
+    pub recent_transactions: Option<Snapshot<RecentTransactions>>,
+    pub adjustment: Option<Snapshot<Adjustment>>,
     pub warnings: Vec<String>,
 }
+#[derive(Clone, Serialize, Deserialize)]
+pub struct RecentTransactions {
+    pub block_hash: String,
+    pub height: u32,
+    pub txids: Vec<String>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Adjustment {
+    pub next_height: u64,
+    pub blocks_remaining: u32,
+    pub estimated_change_percent: Option<f64>,
+    pub estimated_remaining_seconds: Option<u64>,
+}
+impl Adjustment {
+    pub fn from_times(height: u32, first_time: u64, tip_time: u64) -> Self {
+        let completed = height % 2016;
+        let remaining = 2016 - completed;
+        let average = tip_time
+            .checked_sub(first_time)
+            .filter(|elapsed| *elapsed > 0 && completed > 0)
+            .map(|elapsed| elapsed as f64 / completed as f64);
+        Self {
+            next_height: u64::from(height) + u64::from(remaining),
+            blocks_remaining: remaining,
+            estimated_change_percent: average
+                .map(|seconds| (1_209_600.0 / (seconds * 2015.0)).clamp(0.25, 4.0) * 100.0 - 100.0),
+            estimated_remaining_seconds: average
+                .map(|seconds| (seconds * remaining as f64).round() as u64),
+        }
+    }
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Mempool {
     pub transactions: u64,
@@ -111,6 +145,21 @@ pub struct BlockSummary {
     pub height: u32,
     pub time: u64,
     pub transactions: u32,
+}
+#[derive(Deserialize)]
+pub struct IndexedBlock {
+    pub id: String,
+    pub height: u32,
+    pub timestamp: u64,
+    pub tx_count: u32,
+}
+impl IndexedBlock {
+    pub fn valid(&self, height: u32) -> bool {
+        self.height == height
+            && protocol::hash(&self.id).is_some()
+            && self.timestamp > 0
+            && (1..=100_000).contains(&self.tx_count)
+    }
 }
 #[derive(Deserialize)]
 pub struct RpcStats {
@@ -246,6 +295,84 @@ pub struct Output {
     pub value_sat: u64,
     pub address: Option<String>,
     pub kind: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub op_return: Option<OpReturn>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct OpReturn {
+    pub script_hex: String,
+    pub script_bytes: usize,
+    pub data_hex: String,
+    pub data_bytes: usize,
+    pub push_count: usize,
+    pub text: Option<String>,
+    pub truncated: bool,
+    pub decode_error: Option<String>,
+}
+impl OpReturn {
+    pub fn from_script(script: &Script) -> Option<Self> {
+        if !script.is_op_return() {
+            return None;
+        }
+        const LIMIT: usize = 2048;
+        let mut data = Vec::new();
+        let mut data_bytes = 0;
+        let mut push_count = 0;
+        let mut numeric_push = false;
+        let mut decode_error = None;
+        for instruction in script.instructions().skip(1) {
+            let small;
+            let bytes = match instruction {
+                Ok(Instruction::PushBytes(bytes)) => bytes.as_bytes(),
+                Ok(Instruction::Op(op)) if op.to_u8() == 0x4f => {
+                    numeric_push = true;
+                    small = [0x81];
+                    &small[..]
+                }
+                Ok(Instruction::Op(op)) if (0x51..=0x60).contains(&op.to_u8()) => {
+                    numeric_push = true;
+                    small = [op.to_u8() - 0x50];
+                    &small[..]
+                }
+                Ok(_) => {
+                    decode_error = Some("non_push_opcode".into());
+                    break;
+                }
+                Err(_) => {
+                    decode_error = Some("malformed_push".into());
+                    break;
+                }
+            };
+            push_count += 1;
+            data_bytes += bytes.len();
+            data.extend_from_slice(&bytes[..bytes.len().min(LIMIT - data.len())]);
+        }
+        let text = if decode_error.is_none() && !numeric_push {
+            std::str::from_utf8(&data)
+                .ok()
+                .filter(|text| {
+                    !text.is_empty()
+                        && text
+                            .chars()
+                            .all(|c| !c.is_control() || matches!(c, '\n' | '\r' | '\t'))
+                })
+                .map(str::to_owned)
+        } else {
+            None
+        };
+        Some(Self {
+            script_hex: script.as_bytes()[..script.len().min(LIMIT)]
+                .as_hex()
+                .to_string(),
+            script_bytes: script.len(),
+            data_hex: data.as_hex().to_string(),
+            data_bytes,
+            push_count,
+            text,
+            truncated: script.len() > LIMIT || data_bytes > LIMIT,
+            decode_error,
+        })
+    }
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct TransactionData {
@@ -287,6 +414,7 @@ impl From<RpcTransaction> for TransactionData {
                             }
                         }),
                     address: address.map(|address| address.to_string()),
+                    op_return: OpReturn::from_script(&output.script_pubkey),
                 }
             })
             .collect();
@@ -518,6 +646,89 @@ pub fn page_slice<T: Clone>(items: &[T], offset: usize) -> Result<(Vec<T>, Optio
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn adjustment_handles_epoch_boundaries_missing_times_and_clamps() {
+        let ordinary = Adjustment::from_times(2015, 1, 1 + 2015 * 600);
+        assert_eq!(ordinary.next_height, 2016);
+        assert_eq!(ordinary.blocks_remaining, 1);
+        // Bitcoin measures 2015 timestamp gaps against a 2016-block target timespan.
+        assert!((ordinary.estimated_change_percent.unwrap() - 0.04962779156).abs() < 1e-8);
+        assert_eq!(ordinary.estimated_remaining_seconds, Some(600));
+        let new_epoch = Adjustment::from_times(2016, 1, 1);
+        assert_eq!(new_epoch.next_height, 4032);
+        assert_eq!(new_epoch.blocks_remaining, 2016);
+        assert_eq!(new_epoch.estimated_change_percent, None);
+        assert_eq!(
+            Adjustment::from_times(1, 100, 99).estimated_change_percent,
+            None
+        );
+        assert_eq!(
+            Adjustment::from_times(1, 100, 100).estimated_change_percent,
+            None
+        );
+        assert_eq!(
+            Adjustment::from_times(1, 1, 2).estimated_change_percent,
+            Some(300.0)
+        );
+        assert_eq!(
+            Adjustment::from_times(1, 1, 100_000).estimated_change_percent,
+            Some(-75.0)
+        );
+        assert!(Adjustment::from_times(u32::MAX, 1, 2).next_height > u64::from(u32::MAX));
+    }
+
+    #[test]
+    fn op_return_handles_text_binary_and_pushdata_encodings() {
+        use bitcoin::{ScriptBuf, opcodes::all::OP_RETURN, script::PushBytesBuf};
+        let hello = ScriptBuf::builder()
+            .push_opcode(OP_RETURN)
+            .push_slice(b"Hello ")
+            .push_slice(b"Bitcoin")
+            .into_script();
+        let decoded = OpReturn::from_script(&hello).unwrap();
+        assert_eq!(decoded.text.as_deref(), Some("Hello Bitcoin"));
+        assert_eq!(decoded.data_hex, "48656c6c6f20426974636f696e");
+        assert_eq!(decoded.push_count, 2);
+        assert!(decoded.decode_error.is_none());
+        for bytes in [
+            vec![0xff, 0xfe],
+            vec![0, 1, 2],
+            "سلام Bitcoin 🟠".as_bytes().to_vec(),
+            vec![b'x'; 80],
+            vec![b'y'; 300],
+            vec![b'z'; 70_000],
+        ] {
+            let script = ScriptBuf::builder()
+                .push_opcode(OP_RETURN)
+                .push_slice(PushBytesBuf::try_from(bytes.clone()).unwrap())
+                .into_script();
+            let decoded = OpReturn::from_script(&script).unwrap();
+            assert_eq!(decoded.data_bytes, bytes.len());
+            assert_eq!(decoded.data_hex.len(), bytes.len().min(2048) * 2);
+            assert!(decoded.script_hex.len() <= 4096);
+            assert_eq!(decoded.truncated, script.len() > 2048);
+            assert_eq!(
+                decoded.text.is_some(),
+                std::str::from_utf8(&bytes).is_ok_and(|s| !s.chars().any(char::is_control))
+            );
+        }
+        assert!(OpReturn::from_script(&ScriptBuf::new()).is_none());
+        let empty = OpReturn::from_script(&ScriptBuf::from_bytes(vec![0x6a, 0])).unwrap();
+        assert_eq!(empty.data_hex, "");
+        assert_eq!(empty.push_count, 1);
+        assert_eq!(empty.text, None);
+        let malformed =
+            OpReturn::from_script(&ScriptBuf::from_bytes(vec![0x6a, 0x4c, 5, b'a'])).unwrap();
+        assert_eq!(malformed.decode_error.as_deref(), Some("malformed_push"));
+        assert_eq!(malformed.text, None);
+        let protocol =
+            OpReturn::from_script(&ScriptBuf::from_bytes(vec![0x6a, 0x5d, 2, b'a', b'b'])).unwrap();
+        assert_eq!(protocol.data_hex, "0d6162");
+        assert_eq!(protocol.text, None);
+        let non_push = OpReturn::from_script(&ScriptBuf::from_bytes(vec![0x6a, 0x76])).unwrap();
+        assert_eq!(non_push.decode_error.as_deref(), Some("non_push_opcode"));
+    }
 
     #[test]
     fn pagination_is_bounded_and_does_not_skip_or_repeat_entries() {

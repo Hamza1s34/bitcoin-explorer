@@ -1,9 +1,21 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { api, ApiError, btc, explorerUrl, number, readRoute, readSearchQuery, searchInput, snapshot, time } from '../site/assets/explorer-core.mjs';
+import { api, ApiError, btc, compact, decimal, explorerUrl, number, readRoute, readSearchQuery, searchInput, snapshot, time } from '../site/assets/explorer-core.mjs';
 
 const hash = '0123456789abcdef'.repeat(4);
 const address = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa';
+
+test('market decimals and compact units remain exact without scientific notation', () => {
+  assert.equal(decimal('1700153768948.50'), '1,700,153,768,948.50');
+  assert.equal(compact('1700153768948.50'), '1.70 trillion');
+  assert.equal(decimal('19970852.00123456',8), '19,970,852.00123456');
+  assert.equal(compact('19970852.00123456'), '19.97 million');
+  assert.equal(decimal('9007199254740993.995'), '9,007,199,254,740,994.00');
+  assert.equal(decimal('0.009'), '0.01');
+  assert.equal(compact('150000000000000.00'), '150.00 trillion');
+  assert.equal(decimal('999.5',0), '1,000');
+  for (const value of ['1e12', 'NaN', 'Infinity','-1','.1','1.',null,123]) assert.throws(() => decimal(value));
+});
 
 test('amounts remain exact above Number.MAX_SAFE_INTEGER and pending spends remain negative', () => {
   assert.equal(btc('1'),'0.00000001 BTC');

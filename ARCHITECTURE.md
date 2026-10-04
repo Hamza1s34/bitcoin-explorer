@@ -144,8 +144,17 @@ Prefer self-hosted Bitcoin infrastructure as the project grows.
 The initial mainnet explorer uses `https://bitcoin-rpc.publicnode.com` as its
 primary read-only Bitcoin Core RPC and `https://bitcoin-mainnet.gateway.tatum.io`
 as its fallback. Free Blockstream Esplora indexing supplies public address
-balances and paginated confirmed address history. All provider requests go
+balances, paginated confirmed address history and one bounded ten-block summary
+response (with RPC fallback). All provider requests go
 through the Rust backend; no wallet secrets or RPC credentials reach the browser.
+
+The explorer market endpoint uses the official keyless CoinMarketCap BTC/USD quote endpoint,
+with CoinLore as a bounded fallback, and Kraken
+BTC/USD hourly candles. These fixed public HTTPS feeds receive no user search
+identifiers. Rust validates and bounds their responses; Redis caches quotes for
+60 seconds and at most 25 chart points for 300 seconds. Expired data is not served,
+failed loads are not cached, and either feed can fail without hiding available
+network data. There is no background market polling.
 
 Immutable blockchain data may be cached aggressively after confirmation where safe.
 

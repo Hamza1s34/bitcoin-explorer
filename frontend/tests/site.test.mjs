@@ -23,7 +23,7 @@ test('public pages are static, accessible and have unique metadata', () => {
   for (const file of files) {
     const html = readFileSync(file, 'utf8');
     assert.match(html, /<html lang="en">/);
-    assert.equal((html.match(/<h1>/g) ?? []).length, 1, file);
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, file);
     assert.match(html, /<main id="main">/);
     const isToolOverview = file.includes(`${join('site', 'tools')}/`) && file !== join(site, 'tools/index.html');
     const isAlias = file === join(site,'tools/btc-to-satoshi/index.html');

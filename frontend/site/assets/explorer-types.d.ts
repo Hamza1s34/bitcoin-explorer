@@ -5,6 +5,15 @@ export interface Overview {
   mempool: Snapshot<{ transactions: number; vbytes: number }> | null;
   fees: Snapshot<{ requested_blocks: number; estimated_blocks: number; sat_vb: number | null }>[];
   blocks: Snapshot<{ hash: string; height: number; time: number; transactions: number }>[];
+  recent_transactions: Snapshot<{block_hash: string; height: number; txids: string[]}> | null;
+  adjustment: Snapshot<{next_height: number; blocks_remaining: number; estimated_change_percent: number | null; estimated_remaining_seconds: number | null}> | null;
+  warnings: string[];
+}
+export interface MarketSnapshot<T> { currency: 'USD'; source: 'coinmarketcap' | 'coinlore' | 'kraken'; updated_at: number; data: T }
+export interface PricePoint { time: number; price_usd: string }
+export interface Market {
+  quote: MarketSnapshot<{price_usd: string; market_cap_usd: string; circulating_supply: string; volume_24h_usd: string; change_24h_percent: number}> | null;
+  chart: MarketSnapshot<PricePoint[]> | null;
   warnings: string[];
 }
 export interface Block {
@@ -17,7 +26,8 @@ export interface Transaction {
   txid: string; block_hash: string | null; confirmations: number; block_time: number | null;
   size: number; vsize: number; weight: number; coinbase: boolean; signals_rbf: boolean; total_output_sat: string;
   inputs: { txid: string | null; vout: number | null; sequence: number }[];
-  outputs: { index: number; value_sat: string; address: string | null; kind: string }[];
+  outputs: { index: number; value_sat: string; address: string | null; kind: string;
+    op_return?: {script_hex: string; script_bytes: number; data_hex: string; data_bytes: number; push_count: number; text: string | null; truncated: boolean; decode_error: string | null} }[];
   input_count: number; output_count: number; input_offset: number; output_offset: number;
   next_input_offset: number | null; next_output_offset: number | null;
 }

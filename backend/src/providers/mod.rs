@@ -35,6 +35,29 @@ pub struct Sourced<T> {
 }
 
 #[derive(Clone, Copy)]
+pub(crate) enum MarketFeed {
+    CoinMarketCap,
+    CoinLore,
+    Kraken,
+}
+impl MarketFeed {
+    fn index(self) -> usize {
+        match self {
+            Self::CoinMarketCap => 0,
+            Self::CoinLore => 1,
+            Self::Kraken => 2,
+        }
+    }
+    fn name(self) -> &'static str {
+        match self {
+            Self::CoinMarketCap => "coinmarketcap",
+            Self::CoinLore => "coinlore",
+            Self::Kraken => "kraken",
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
 pub enum Method {
     ChainInfo,
     MempoolInfo,
@@ -76,6 +99,7 @@ pub struct Providers {
     rpc: [Endpoint; 2],
     index_url: String,
     index_unavailable_until: AtomicU64,
+    market_unavailable_until: [AtomicU64; 3],
     tatum_key: Option<HeaderValue>,
     next_id: AtomicU64,
     requests: Semaphore,
@@ -140,6 +164,7 @@ impl Providers {
             ],
             index_url: index_url.into(),
             index_unavailable_until: AtomicU64::new(0),
+            market_unavailable_until: std::array::from_fn(|_| AtomicU64::new(0)),
             tatum_key,
             next_id: AtomicU64::new(1),
             requests: Semaphore::new(4),
@@ -217,6 +242,47 @@ impl Providers {
             }
         }
         Err(failure)
+    }
+
+    // The dashboard can request only these fixed, keyless public market endpoints.
+    pub(crate) async fn market_json<T: DeserializeOwned>(
+        &self,
+        feed: MarketFeed,
+    ) -> Result<T, Error> {
+        let cooldown = &self.market_unavailable_until[feed.index()];
+        if cooldown.load(Ordering::Relaxed) > now() {
+            return Err(Error::Unavailable);
+        }
+        let _permit = tokio::time::timeout(Duration::from_secs(3), self.requests.acquire())
+            .await
+            .map_err(|_| Error::Unavailable)?
+            .map_err(|_| Error::Unavailable)?;
+        let url = match feed {
+            MarketFeed::CoinMarketCap => "https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest?id=1&convert=USD&aux=circulating_supply".to_owned(),
+            MarketFeed::CoinLore => "https://api.coinlore.net/api/ticker/?id=90".to_owned(),
+            MarketFeed::Kraken => format!(
+                "https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=60&since={}",
+                now().saturating_sub(86_400) / 3600 * 3600
+            ),
+        };
+        let result = async {
+            let response = self
+                .client
+                .get(url)
+                .send()
+                .await
+                .map_err(|_| Error::Unavailable)?;
+            bounded_json(response, 128 * 1024, false).await
+        }
+        .await;
+        if let Err(error) = result.as_ref() {
+            cooldown.store(
+                now() + if *error == Error::RateLimited { 60 } else { 5 },
+                Ordering::Relaxed,
+            );
+            eprintln!("provider={} method=market error={error:?}", feed.name());
+        }
+        result
     }
 
     pub async fn indexed<T: DeserializeOwned, F: Fn(&T) -> bool>(

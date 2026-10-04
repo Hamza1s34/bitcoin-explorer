@@ -15,16 +15,24 @@ const chrome = spawn(process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/
 const pause = ms => new Promise(resolve => setTimeout(resolve,ms));
 const hash = 'ab'.repeat(32), txid = 'cd'.repeat(32), address = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa';
 const snap = data => ({network:'mainnet',source:'publicnode',updated_at:1700000000,data});
-const overview = {chain:snap({height:100,best_block_hash:hash,difficulty:123}),mempool:snap({transactions:123,vbytes:23456}),
-  fees:[snap({requested_blocks:2,estimated_blocks:2,sat_vb:1.5})],blocks:[snap({height:100,hash,time:1700000000,transactions:100})],warnings:['some_fee_estimates_unavailable']};
+const overview = {chain:snap({height:100,best_block_hash:hash,difficulty:150000000000000}),mempool:snap({transactions:123,vbytes:23456}),
+  fees:[2,6,12].map(target=>snap({requested_blocks:target,estimated_blocks:target,sat_vb:1.5})),
+  blocks:Array.from({length:10},(_,i)=>snap({height:100-i,hash:i ? i.toString(16).padStart(64,'0') : hash,time:1700000000-i*600,transactions:100+i})),
+  recent_transactions:snap({block_hash:hash,height:100,txids:Array.from({length:10},(_,i)=>i ? i.toString(16).padStart(64,'0') : txid)}),
+  adjustment:snap({next_height:2016,blocks_remaining:1916,estimated_change_percent:2.34,estimated_remaining_seconds:1149600}),warnings:[]};
+const marketSnap = (source,data) => ({currency:'USD',source,updated_at:1700000000,data});
+const market = {quote:marketSnap('coinmarketcap',{price_usd:'85328.85',market_cap_usd:'1704089750592.40',circulating_supply:'19970852.00',volume_24h_usd:'14530083566.8489',change_24h_percent:0.53}),
+  chart:marketSnap('kraken',Array.from({length:25},(_,i)=>({time:1700000000-(24-i)*3600,price_usd:(85100+Math.sin(i*.7)*170+i*8).toFixed(2)}))),warnings:[]};
 const block = snap({header:{hash,height:100,confirmations:4,time:1700000000,difficulty:123,merkleroot:hash,previousblockhash:txid,nextblockhash:null},
   size:500,weight:2000,transaction_count:50,txids:Array.from({length:25},(_,i)=>i.toString(16).padStart(64,'0')),offset:0,next_offset:25});
 const transaction = snap({txid,block_hash:hash,confirmations:4,block_time:1700000000,size:100,vsize:100,weight:400,coinbase:false,signals_rbf:true,total_output_sat:'9007199254740993',
-  inputs:[{txid:hash,vout:1,sequence:4294967293}],outputs:[{index:0,address,kind:'p2pkh',value_sat:'1'}],
+  inputs:[{txid:hash,vout:1,sequence:4294967293}],outputs:[{index:0,address,kind:'p2pkh',value_sat:'1'},
+    {index:1,address:null,kind:'op_return',value_sat:'0',op_return:{script_hex:'6a0548656c6c6f',script_bytes:7,data_hex:'48656c6c6f',data_bytes:5,push_count:1,text:'Hello Bitcoin 🟠 سلام',truncated:false,decode_error:null}},
+    {index:2,address:null,kind:'op_return',value_sat:'0',op_return:{script_hex:'6a02fffe',script_bytes:4,data_hex:'fffe',data_bytes:2,push_count:1,text:null,truncated:false,decode_error:null}}],
   input_count:26,output_count:26,input_offset:0,output_offset:0,next_input_offset:25,next_output_offset:25});
 const summary = {...snap({address,address_type:'p2pkh',confirmed_balance_sat:'123456789',unconfirmed_delta_sat:'-1',total_received_sat:'9007199254740993',total_sent_sat:'0',confirmed_transactions:26,unconfirmed_transactions:1,confirmed_utxos:1}),source:'blockstream'};
 const history = {...snap({address,transactions:[{txid,block_hash:hash,block_height:100,block_time:1700000000,fee_sat:'100',vsize:100,value_change_sat:'-1'}],next_cursor:txid}),source:'blockstream'};
-let ws, failure = 0, historyFailure = false, badText = false;
+let ws, failure = 0, historyFailure = false, badText = false, marketFailure = false, chartFailure = false, coinloreFallback = false;
 const runtimeErrors = [], requests = [];
 try {
   const {readFileSync,existsSync} = await import('node:fs');
@@ -54,7 +62,8 @@ try {
       const {requestId,request} = message.params;
       const url=new URL(request.url);requests.push(url.pathname+url.search);
       let data=overview,status=failure || 200;
-      if(url.pathname.endsWith('/search')) data={kind:'block',id:'100'};
+      if(url.pathname.endsWith('/market')) { data = chartFailure ? {...market,chart:null,warnings:['chart_unavailable']} : market; if(marketFailure) status=503; if(coinloreFallback) data={...market,quote:{...market.quote,source:'coinlore'}}; }
+      else if(url.pathname.endsWith('/search')) data={kind:'block',id:'100'};
       else if(url.pathname.includes('/blocks/')) {
         const offset=Number(url.searchParams.get('offset') ?? 0);
         data={...block,data:{...block.data,offset,next_offset:offset ? null:25}};
@@ -62,7 +71,7 @@ try {
         data=structuredClone(transaction);
         data.data.input_offset=Number(url.searchParams.get('input_offset')??0);
         data.data.output_offset=Number(url.searchParams.get('output_offset')??0);
-        if(badText) data.data.outputs[0]={index:0,address:null,kind:'<img src=x onerror="window.injected=true">',value_sat:'1'};
+        if(badText) { data.data.outputs[0]={index:0,address:null,kind:'<img src=x onerror="window.injected=true">',value_sat:'1'}; data.data.outputs[1].op_return.text='<img src=x onerror="window.injected=true">'; }
       } else if(url.pathname.includes('/addresses/') && url.pathname.endsWith('/transactions')) {
         data=history;
         if(historyFailure) status=503;
@@ -141,12 +150,12 @@ try {
   assert.equal(await evaluate('location.search'),'?block=100','Enter from homepage opens the resolved block');
   assert.match(await evaluate("document.querySelector('#explorer-results').textContent"),/Block 100/);
   assert.equal(requests.slice(count).filter(path=>path.includes('/search?q=100')).length,1,'Homepage query resolves once');
-  assert.ok(!requests.slice(count).some(path=>path.endsWith('/overview')),'Query does not fetch an unused overview');
+  assert.equal(requests.slice(count).filter(path=>path.endsWith('/overview')).length,1,'Resolved detail keeps the dashboard below, fetched once');
   async function navigate(path) {
     await send('Page.navigate',{url:origin+path});
-    await evaluate(`(async()=>{for(let i=0;i<700;i++){if(document.querySelector('#explorer-results')?.getAttribute('aria-busy')==='false' && document.querySelector('#explorer-status')?.textContent!=='Enable JavaScript to load blockchain data.')return;await new Promise(r=>setTimeout(r,50));}throw new Error('Explorer did not finish');})()`);
+    await evaluate(`(async()=>{for(let i=0;i<700;i++){if(document.querySelector('#explorer-results')?.getAttribute('aria-busy')==='false' && document.querySelector('#explorer-dashboard')?.getAttribute('aria-busy')==='false' && document.querySelector('#explorer-status')?.textContent!=='Enable JavaScript to load blockchain data.')return;await new Promise(r=>setTimeout(r,50));}throw new Error('Explorer did not finish');})()`);
     await evaluate('document.fonts.ready');
-    return evaluate(`({text:document.querySelector('#explorer-results').innerText,status:document.querySelector('#explorer-status').innerText,links:[...document.querySelectorAll('#explorer-results a')].map(a=>({text:a.textContent,href:a.getAttribute('href')})),overflow:document.documentElement.scrollWidth>innerWidth,robots:document.querySelector('meta[name="robots"]').content})`);
+    return evaluate(`({text:document.querySelector('#explorer-results').innerText+' '+document.querySelector('#explorer-dashboard').innerText,status:document.querySelector('#explorer-status').innerText,links:[...document.querySelectorAll('#explorer-results a')].map(a=>({text:a.textContent,href:a.getAttribute('href')})),overflow:document.documentElement.scrollWidth>innerWidth,robots:document.querySelector('meta[name="robots"]').content})`);
   }
   for (const query of ['?q=words+stay+private','?q=1&q=2','?q=1&tx='+txid]) {
     count=requests.length;
@@ -167,7 +176,7 @@ try {
     for(const path of ['/bitcoin-explorer/','/bitcoin-explorer/?block=100','/bitcoin-explorer/?tx='+txid,'/bitcoin-explorer/?address='+address]) {
       const result=await navigate(path);assert.equal(result.overflow,false,path+' at '+width);assert.match(result.status,/Snapshot loaded/);
       assert.equal(result.robots,path.includes('?')?'noindex, follow':'index, follow');
-      if(path.includes('tx=')) assert.match(result.text,/90071992\.54740993 BTC/);
+      if(path.includes('tx=')) { assert.match(result.text,/90071992\.54740993 BTC/); assert.match(result.text,/Hello Bitcoin 🟠 سلام/); assert.match(result.text,/Binary or non-text data/); }
       if(path.includes('address=')) assert.match(result.text,/-0\.00000001 BTC/);
       if(width===1440 || width===390) {
         const capture=await send('Page.captureScreenshot',{format:'png'});
@@ -175,6 +184,28 @@ try {
       }
     }
   }
+
+  await navigate('/bitcoin-explorer/');
+  const dashboard = await evaluate(`({text:document.querySelector('#explorer-dashboard').innerText,blocks:document.querySelectorAll('#recent-blocks tbody tr').length,txs:document.querySelectorAll('#recent-transactions tbody tr').length,chart:document.querySelector('svg.price-chart polyline')?.getAttribute('stroke'),hero:!!document.querySelector('.page-hero')})`);
+  assert.equal(dashboard.blocks,10); assert.equal(dashboard.txs,10); assert.equal(dashboard.chart,'#f7931a'); assert.equal(dashboard.hero,false);
+  for (const value of ['85,328.85','1,704,089,750,592.40','1.70 trillion','19,970,852.00000000','150,000,000,000,000.00','150.00 trillion','10.0 min','2.34% estimated']) assert.ok(dashboard.text.includes(value),value);
+  count=requests.length;
+  await evaluate(`document.querySelector('#recent-transactions tbody a').click()`);
+  await evaluate(`(async()=>{while(document.querySelector('#explorer-results').getAttribute('aria-busy')==='true')await new Promise(r=>setTimeout(r,20));})()`);
+  assert.match(await evaluate(`document.querySelector('#explorer-results').innerText`),/Hello Bitcoin/);
+  assert.equal(requests.slice(count).filter(path=>path.endsWith('/overview') || path.endsWith('/market')).length,0,'Row details reuse the loaded dashboard');
+  assert.ok(await evaluate(`document.querySelector('#explorer-results').getBoundingClientRect().top < document.querySelector('#explorer-dashboard').getBoundingClientRect().top`));
+  await evaluate('history.back()'); await pause(150);
+  assert.equal(await evaluate('location.search'),'');
+  assert.equal(await evaluate(`document.querySelector('#explorer-results').children.length`),0);
+  await evaluate(`document.querySelector('#recent-blocks tbody a').click()`);
+  await evaluate(`(async()=>{while(document.querySelector('#explorer-results').getAttribute('aria-busy')==='true')await new Promise(r=>setTimeout(r,20));})()`);
+  assert.match(await evaluate(`document.querySelector('#explorer-results').innerText`),/Block 100/);
+  marketFailure=true;
+  let partial=await navigate('/bitcoin-explorer/'); assert.match(partial.text,/Price unavailable/); assert.match(partial.text,/Recent blocks/); assert.match(partial.status,/Snapshot loaded/);
+  marketFailure=false; chartFailure=true;
+  partial=await navigate('/bitcoin-explorer/'); assert.match(partial.text,/24-hour chart unavailable/); assert.match(partial.text,/85,328.85/); chartFailure=false;
+  coinloreFallback=true; partial=await navigate('/bitcoin-explorer/'); assert.match(partial.text,/CoinLore \(fallback\)/); assert.match(partial.text,/85,328.85/); coinloreFallback=false;
   let result=await navigate('/bitcoin-explorer/?block=100&offset=25');
   assert.ok(result.links.some(link=>link.text==='Previous 25'));assert.ok(!result.links.some(link=>link.text==='Next 25'));
   result=await navigate('/bitcoin-explorer/?tx='+txid+'&input_offset=25&output_offset=25');
@@ -214,7 +245,7 @@ try {
   assert.deepEqual(runtimeErrors,[],'No browser exceptions');
   assert.equal((await fetch(origin+'/bitcoin-explorer/?block=100')).headers.get('X-Robots-Tag'),'noindex, follow');
   assert.equal((await fetch(origin+'/app/')).status,404,'Removed app route is not served');
-  console.log('Homepage, policies and feature guides: 4 viewports, grid, smooth scrolling, one-time reveals, reduced motion, no-JS content and Enter search verified. Explorer: overview/block/transaction/address, pagination, XSS, partial history, 404/429/503 and noindex verified.');
+  console.log('Homepage, policies and feature guides: 4 viewports, grid, smooth scrolling, one-time reveals, reduced motion, no-JS content and Enter search verified. Explorer: price/chart, decimal stats, 10 recent blocks/transactions, inline detail navigation, OP_RETURN UTF-8/binary/XSS, pagination, partial feeds/history, 404/429/503 and noindex verified.');
 } finally {
   ws?.close(); chrome.kill('SIGTERM');
   await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),pause(1000)]);
