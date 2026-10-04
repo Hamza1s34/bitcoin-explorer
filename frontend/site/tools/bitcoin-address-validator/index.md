@@ -2,7 +2,7 @@
 
 > Learn what address-format validation can and cannot tell you.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

@@ -2,7 +2,7 @@
 
 > Learn how a countdown estimates the next Bitcoin difficulty adjustment.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

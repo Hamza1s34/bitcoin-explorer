@@ -2,7 +2,7 @@
 
 > Convert a BTC amount to fiat using a price you supply.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

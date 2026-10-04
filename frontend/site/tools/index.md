@@ -1,16 +1,16 @@
-# Bitcoin Tools — 40 Focused Utilities
+# Bitcoin & Crypto Tools — Wallets, Fees & Converters
 
-> Browse QBitcoin’s 40 development tools for wallet education, transaction inspection, fee analysis, public addresses, network data and encoding.
+> Browse crypto tools for local Bitcoin and multi-coin wallet creation, transaction inspection, fee calculations, public addresses, network data and encoding.
 
-40 development tools: local Rust/WASM calculations, local wallet utilities and public mainnet lookup APIs. Multi-coin generation supports Bitcoin, Ethereum, Litecoin and Dogecoin with the documented network limits. Brain wallets are educational only and unsafe for real funds.
+40 core tools: local Rust/WASM calculations, local wallet utilities and public mainnet lookup APIs. Multi-coin generation supports Bitcoin, Ethereum, Litecoin and Dogecoin with the documented network limits. Brain wallets are educational only and unsafe for real funds. [EVM wallet generator](https://qbitcoin.live/tools/evm-wallet-generator/index.md) reuses Ethereum account creation and explains network boundaries.
 
 ## Wallets & keys
 
-- [Bitcoin Wallet Generator](https://qbitcoin.live/tools/bitcoin-wallet-generator/index.md): Generate a Bitcoin mnemonic and receiving address locally with Rust/WASM.
-- [Ethereum Wallet Generator](https://qbitcoin.live/tools/ethereum-wallet-generator/index.md): Generate an Ethereum mainnet mnemonic and EIP55 address locally.
+- [Bitcoin Wallet Generator & Creator](https://qbitcoin.live/tools/bitcoin-wallet-generator/index.md): Create a Bitcoin wallet locally: generate a BIP39 seed phrase and legacy, SegWit or Taproot address on your chosen network.
+- [Ethereum Wallet Generator & Creator](https://qbitcoin.live/tools/ethereum-wallet-generator/index.md): Create an Ethereum wallet locally with a BIP39 seed phrase and EIP55 address. Keys stay on your device; Ethereum mainnet account derivation.
 - [Litecoin Wallet Generator](https://qbitcoin.live/tools/litecoin-wallet-generator/index.md): Generate a Litecoin mainnet mnemonic and legacy address locally.
 - [Dogecoin Wallet Generator](https://qbitcoin.live/tools/dogecoin-wallet-generator/index.md): Generate a Dogecoin mainnet mnemonic and legacy address locally.
-- [Multi-Coin Wallet Generator](https://qbitcoin.live/tools/multi-coin-wallet-generator/index.md): Learn why each currency needs explicit network and address handling.
+- [Multi-Coin Wallet Generator & Creator](https://qbitcoin.live/tools/multi-coin-wallet-generator/index.md): Create a Bitcoin, Ethereum, Litecoin or Dogecoin mainnet wallet locally. Generate one wallet for your selected coin, with a private seed backup.
 - [BIP39 Seed Phrase Generator](https://qbitcoin.live/tools/bip39-seed-phrase-generator/index.md): Generate an English BIP39 mnemonic using cryptographic randomness locally.
 - [BIP39 Seed Phrase Validator](https://qbitcoin.live/tools/bip39-seed-phrase-validator/index.md): Understand mnemonic word-list and checksum validation.
 - [Mnemonic to Seed Converter](https://qbitcoin.live/tools/mnemonic-to-seed/index.md): Learn the distinction between a mnemonic phrase and its derived seed.
@@ -26,7 +26,7 @@
 - [Raw Transaction Decoder](https://qbitcoin.live/tools/bitcoin-transaction-decoder/index.md): Learn what a Bitcoin transaction decoder can reveal without broadcasting.
 - [Raw Transaction Broadcaster](https://qbitcoin.live/tools/bitcoin-transaction-broadcast/index.md): Understand the explicit review step before broadcasting a signed transaction.
 - [TXID Calculator](https://qbitcoin.live/tools/bitcoin-txid-calculator/index.md): Understand transaction identifiers and their distinction from witness identifiers.
-- [Bitcoin Fee Estimator](https://qbitcoin.live/tools/bitcoin-fee-estimator/index.md): Learn how fee rate and virtual size affect a Bitcoin transaction fee.
+- [Bitcoin Fee Estimator](https://qbitcoin.live/tools/bitcoin-fee-estimator/index.md): Calculate Bitcoin transaction fees from virtual size and a fee rate in sat/vB. Review the resulting fee in satoshis.
 - [Transaction Size & Weight Calculator](https://qbitcoin.live/tools/bitcoin-transaction-size-calculator/index.md): Understand serialized bytes, transaction weight and virtual bytes.
 - [RBF Fee Bump Calculator](https://qbitcoin.live/tools/rbf-calculator/index.md): Learn the review process for increasing a replacement transaction fee.
 - [CPFP Fee Calculator](https://qbitcoin.live/tools/cpfp-calculator/index.md): Learn how a child transaction can affect a transaction package’s fee rate.
@@ -37,7 +37,7 @@
 
 ## Addresses & payments
 
-- [Bitcoin Address Generator](https://qbitcoin.live/tools/bitcoin-address-generator/index.md): Learn how network and address type shape a Bitcoin receiving address.
+- [Bitcoin Address Generator](https://qbitcoin.live/tools/bitcoin-address-generator/index.md): Generate a Bitcoin receiving address from a public key. Choose legacy, SegWit or Taproot and validate the intended network.
 - [UTXO Checker](https://qbitcoin.live/tools/bitcoin-utxo-checker/index.md): Check a Bitcoin mainnet transaction outpoint for an unspent output.
 - [Bitcoin Payment URI Generator](https://qbitcoin.live/tools/bitcoin-uri-generator/index.md): Learn how a Bitcoin payment request can include an address and amount.
 - [Bitcoin QR Payment Generator](https://qbitcoin.live/tools/bitcoin-qr-code-generator/index.md): Understand QR codes for sharing a Bitcoin payment request.

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert BTC to satoshis exactly, calculate fiat values from a supplied BTC price, and inspect Bitcoin Bech32 or Base58Check encodings locally.">
+  <meta name="robots" content="index, follow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#090B0F">
+  <meta property="og:title" content="Bitcoin Conversions — BTC, Satoshis, Fiat &amp; Encoding | QBitcoin">
+  <meta property="og:description" content="Convert BTC to satoshis exactly, calculate fiat values from a supplied BTC price, and inspect Bitcoin Bech32 or Base58Check encodings locally.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://qbitcoin.live/features/bitcoin-conversions/">
+  <meta property="og:image" content="https://qbitcoin.live/assets/brand/qbitcoin-mark.png">
+  <meta property="og:image:alt" content="QBitcoin orange Q brand mark">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Bitcoin Conversions — BTC, Satoshis, Fiat &amp; Encoding | QBitcoin">
+  <meta name="twitter:description" content="Convert BTC to satoshis exactly, calculate fiat values from a supplied BTC price, and inspect Bitcoin Bech32 or Base58Check encodings locally.">
+  <meta name="twitter:image" content="https://qbitcoin.live/assets/brand/qbitcoin-mark.png">
+  <link rel="canonical" href="https://qbitcoin.live/features/bitcoin-conversions/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Bitcoin Conversions — BTC, Satoshis, Fiat & Encoding | QBitcoin","description":"Convert BTC to satoshis exactly, calculate fiat values from a supplied BTC price, and inspect Bitcoin Bech32 or Base58Check encodings locally.","url":"https://qbitcoin.live/features/bitcoin-conversions/","isPartOf":{"@type":"WebSite","name":"QBitcoin","url":"https://qbitcoin.live"}}</script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/site.css">
+  <link rel="describedby" href="/llms.txt">
+  <link rel="alternate" type="text/markdown" href="/features/bitcoin-conversions/index.md">
+  <title>Bitcoin Conversions — BTC, Satoshis, Fiat &amp; Encoding | QBitcoin</title>
+
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <a class="brand" href="/"><img src="/assets/brand/qbitcoin-mark-128.webp" width="36" height="36" alt=""><span>QBitcoin</span></a>
+    <nav aria-label="Main navigation"><a href="/bitcoin-explorer/">Explorer</a>
+      <a href="/tools/">Tools</a>
+      <a href="/bitcoin-wallet/">Wallet</a>
+      <a href="/developers/">Developers</a></nav>
+    <a class="header-action" href="/bitcoin-explorer/">Open explorer <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a>
+  </header>
+  <main id="main">
+<section class="page-hero"><p class="eyebrow">Bitcoin conversions</p><h1>The right value.<br>The right representation.</h1><p>Convert Bitcoin units and inspect encodings with explicit inputs and clearly labeled results.</p><a class="button" href="/tools/btc-satoshi-converter/">Convert BTC & satoshis<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></section><section class="content-section"><h2>Convert BTC and satoshis</h2><p>One BTC equals 100,000,000 satoshis. The <a href="/tools/btc-satoshi-converter/">BTC to satoshi converter</a> handles the two units locally without passing money values through floating-point arithmetic. Choose the input unit, enter an amount and review the exact result. Check units before copying a value into another tool.</p></section><section class="content-section"><h2>Estimate a fiat amount using your own price</h2><p>The <a href="/tools/bitcoin-price-calculator/">BTC to fiat calculator</a> uses the BTC price and currency code you supply. It rounds to two decimal currency units and does not fetch a live exchange rate. Its estimate excludes trading fees, spreads and later price changes.</p></section><section class="content-section"><h2>Inspect witness address encoding</h2><p>The <a href="/tools/bech32-decoder/">Bech32 and Bech32m tool</a> encodes or decodes Bitcoin witness addresses with network, witness-version and checksum checks. Review the network and payload context. A valid encoding does not establish control of an address.</p></section><section class="content-section"><h2>Treat private-key encodings as secrets</h2><p>The <a href="/tools/base58check-decoder/">Base58Check tool</a> runs locally because encoded values can contain private keys. Base58Check and <a href="/tools/wif-converter/">WIF</a> are representations, not encryption. Decoded private-key output remains sensitive and must never enter a public lookup, URL or contact message.</p></section><section class="content-section"><h2>Validation before use</h2><p>Read each tool’s accepted format, intended network and limitations. Keep secret results private and clear them when finished. For public address checks, use the <a href="/tools/bitcoin-address-validator/">Bitcoin address validator</a> rather than assuming an encoding alone proves the destination is correct.</p></section>
+  </main>
+  <footer>
+    <div class="footer-top"><div><a class="brand" href="/"><img src="/assets/brand/qbitcoin-mark-128.webp" width="36" height="36" alt=""><span>QBitcoin</span></a><p>Explore the chain. Create local keys. Find the right tool.</p></div></div>
+    <nav class="footer-columns" aria-label="Footer navigation">
+      <div class="footer-column"><h2>Products</h2><ul><li><a href="/products/">All products</a></li><li><a href="/bitcoin-explorer/">Bitcoin explorer</a></li><li><a href="/bitcoin-wallet/">Bitcoin wallet</a></li><li><a href="/tools/">All tools</a></li></ul></div>
+      <div class="footer-column"><h2>Features</h2><ul><li><a href="/features/">All features</a></li><li><a href="/features/blockchain-search/">Blockchain search</a></li><li><a href="/features/local-wallet-creation/">Local wallet creation</a></li><li><a href="/features/transaction-inspection/">Transaction inspection</a></li><li><a href="/features/payment-requests/">Payment requests</a></li><li><a href="/features/bitcoin-conversions/">Bitcoin conversions</a></li></ul></div>
+      <div class="footer-column"><h2>Resources</h2><ul><li><a href="/about/">About QBitcoin</a></li><li><a href="/security/">Security</a></li><li><a href="/developers/">Developers &amp; API</a></li><li><a href="/brand-assets/">Brand assets</a></li><li><a href="/contact/">Contact</a></li><li><a href="/tools/btc-to-satoshi/">BTC to satoshi guide</a></li></ul></div>
+      <div class="footer-column"><h2>Legal</h2><ul><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/terms/">Terms of Use</a></li></ul></div>
+    </nav>
+    <div class="footer-tools" aria-label="Tool links"><h2>Tools</h2><div class="footer-tool-groups"><div class="footer-column"><h2>Wallets & keys</h2><ul><li><a href="/tools/bitcoin-wallet-generator/">Bitcoin Wallet Generator &amp; Creator</a></li><li><a href="/tools/ethereum-wallet-generator/">Ethereum Wallet Generator &amp; Creator</a></li><li><a href="/tools/litecoin-wallet-generator/">Litecoin Wallet Generator</a></li><li><a href="/tools/dogecoin-wallet-generator/">Dogecoin Wallet Generator</a></li><li><a href="/tools/multi-coin-wallet-generator/">Multi-Coin Wallet Generator &amp; Creator</a></li><li><a href="/tools/bip39-seed-phrase-generator/">BIP39 Seed Phrase Generator</a></li><li><a href="/tools/bip39-seed-phrase-validator/">BIP39 Seed Phrase Validator</a></li><li><a href="/tools/mnemonic-to-seed/">Mnemonic to Seed Converter</a></li><li><a href="/tools/hd-wallet-derivation/">HD Wallet Derivation Explorer</a></li><li><a href="/tools/private-key-to-address/">Private Key to Bitcoin Address</a></li><li><a href="/tools/wif-converter/">WIF Converter</a></li><li><a href="/tools/xpub-xprv-decoder/">XPUB / XPRV Decoder</a></li><li><a href="/tools/bitcoin-paper-wallet-generator/">Bitcoin Paper Wallet Generator</a></li><li><a href="/tools/brain-wallet-generator/">Brain Wallets: Security &amp; Risks</a></li><li><a href="/tools/evm-wallet-generator/">EVM Wallet Generator</a></li></ul></div><div class="footer-column"><h2>Transactions & fees</h2><ul><li><a href="/tools/bitcoin-transaction-decoder/">Raw Transaction Decoder</a></li><li><a href="/tools/bitcoin-transaction-broadcast/">Raw Transaction Broadcaster</a></li><li><a href="/tools/bitcoin-txid-calculator/">TXID Calculator</a></li><li><a href="/tools/bitcoin-fee-estimator/">Bitcoin Fee Estimator</a></li><li><a href="/tools/bitcoin-transaction-size-calculator/">Transaction Size &amp; Weight Calculator</a></li><li><a href="/tools/rbf-calculator/">RBF Fee Bump Calculator</a></li><li><a href="/tools/cpfp-calculator/">CPFP Fee Calculator</a></li><li><a href="/tools/psbt-decoder/">PSBT Decoder</a></li><li><a href="/tools/psbt-combine-finalize/">PSBT Combiner &amp; Finalizer</a></li><li><a href="/tools/bitcoin-script-decoder/">Bitcoin Script Decoder</a></li><li><a href="/tools/bitcoin-message-sign-verify/">Bitcoin Message Sign &amp; Verify</a></li></ul></div><div class="footer-column"><h2>Addresses & payments</h2><ul><li><a href="/tools/bitcoin-address-generator/">Bitcoin Address Generator</a></li><li><a href="/tools/bitcoin-utxo-checker/">UTXO Checker</a></li><li><a href="/tools/bitcoin-uri-generator/">Bitcoin Payment URI Generator</a></li><li><a href="/tools/bitcoin-qr-code-generator/">Bitcoin QR Payment Generator</a></li><li><a href="/tools/bitcoin-address-validator/">Bitcoin Address Validator</a></li><li><a href="/tools/bitcoin-balance-checker/">Bitcoin Address Balance Checker</a></li></ul></div><div class="footer-column"><h2>Network & mining</h2><ul><li><a href="/tools/bitcoin-confirmation-estimator/">Transaction Confirmation Estimator</a></li><li><a href="/tools/bitcoin-mempool/">Bitcoin Mempool Dashboard</a></li><li><a href="/tools/bitcoin-difficulty-adjustment/">Difficulty Adjustment Countdown</a></li><li><a href="/tools/bitcoin-halving-countdown/">Bitcoin Halving Countdown</a></li><li><a href="/tools/bitcoin-block-reward-calculator/">Bitcoin Block Reward Calculator</a></li></ul></div><div class="footer-column"><h2>Converters & encoding</h2><ul><li><a href="/tools/btc-satoshi-converter/">BTC to Satoshi Converter</a></li><li><a href="/tools/bitcoin-price-calculator/">BTC to Fiat Calculator</a></li><li><a href="/tools/bech32-decoder/">Bech32 / Bech32m Encoder Decoder</a></li><li><a href="/tools/base58check-decoder/">Base58Check Encoder Decoder</a></li></ul></div></div></div>
+    <div class="footer-bottom"><span>© QBitcoin · Bitcoin infrastructure, simplified.</span><span><a href="/sitemap.xml">Sitemap</a><a href="/llms.txt">llms.txt</a></span></div>
+  </footer>
+</body>
+</html>

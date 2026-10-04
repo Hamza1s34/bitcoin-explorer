@@ -1,7 +1,7 @@
-# Bitcoin Wallet — Local Keys, Clear Actions
+# Bitcoin Wallet Creator — Local Wallets & Backups
 
-> Discover QBitcoin’s planned non-custodial Bitcoin wallet: local keys, on-device signing, clear backups and explicit broadcast confirmation.
+> Create a Bitcoin wallet locally with the QBitcoin wallet generator. Compare SegWit, Taproot and legacy addresses, choose your network and learn backup essentials.
 
-The wallet is not implemented and must not be used with real funds. The visible balance is sample data. Creating, importing, signing, sending, receiving and backing up are unavailable. Never enter a seed phrase or private key. The intended architecture is non-custodial: key generation and signing on-device, no secret telemetry, no silent backup, and explicit user authorization for broadcast.
+Use the Bitcoin wallet generator to create a mnemonic and receiving address locally. Supports mainnet, testnet, signet and regtest, with legacy, nested SegWit, native SegWit and Taproot addresses. The default is testnet. Back up privately. The tools have not received an independent audit and should not be used with real funds. Portfolio management and wallet transaction signing are not provided.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

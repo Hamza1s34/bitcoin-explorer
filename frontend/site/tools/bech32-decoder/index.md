@@ -2,7 +2,7 @@
 
 > Understand checksummed encoding and Bitcoin witness address context.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

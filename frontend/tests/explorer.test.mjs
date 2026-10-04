@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { api, ApiError, btc, explorerUrl, number, readRoute, searchInput, snapshot, time } from '../site/assets/explorer-core.mjs';
+import { api, ApiError, btc, explorerUrl, number, readRoute, readSearchQuery, searchInput, snapshot, time } from '../site/assets/explorer-core.mjs';
 
 const hash = '0123456789abcdef'.repeat(4);
 const address = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa';
@@ -35,6 +35,15 @@ test('routes preserve public identifiers, block hints and independent pagination
     assert.throws(() => readRoute(query),ApiError,query);
   assert.equal(explorerUrl('transaction',hash,{input_offset:25,output_offset:0,block_hash:hash}),`/bitcoin-explorer/?tx=${hash}&input_offset=25&block_hash=${hash}`);
   assert.throws(() => explorerUrl('transaction','javascript:alert(1)'),ApiError);
+});
+
+test('homepage queries accept one public identifier and reject mixed or secret inputs', () => {
+  for (const value of ['0','123',hash,address]) assert.equal(readSearchQuery('?'+new URLSearchParams({q:value})),value);
+  assert.equal(readSearchQuery(''),null);
+  assert.equal(readSearchQuery('?block=123'),null);
+  for (const query of ['?q=', '?q=words+must+stay+private', '?q=1&q=2', '?q=1&block=2', '?q=1&token=secret', '?q=tb1q123']) {
+    assert.throws(() => readSearchQuery(query),ApiError,query);
+  }
 });
 
 test('snapshot metadata, counts and timestamps reject unsupported or malformed values', () => {

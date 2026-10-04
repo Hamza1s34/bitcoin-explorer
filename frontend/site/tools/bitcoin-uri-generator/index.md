@@ -2,7 +2,7 @@
 
 > Learn how a Bitcoin payment request can include an address and amount.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

@@ -2,7 +2,7 @@
 
 > Understand transaction identifiers and their distinction from witness identifiers.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

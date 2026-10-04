@@ -2,7 +2,7 @@
 
 > Why memorable phrases are unsafe for protecting real Bitcoin funds.
 
-Status: development. Mode: Educational only.
+Mode: Educational only.
 
 ## Supported behavior
 

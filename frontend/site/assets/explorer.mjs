@@ -1,4 +1,4 @@
-import { api, ApiError, btc, explorerUrl, number, readRoute, searchInput, snapshot, time } from './explorer-core.mjs';
+import { api, ApiError, btc, explorerUrl, number, readRoute, readSearchQuery, searchInput, snapshot, time } from './explorer-core.mjs';
 /** @typedef {import('./explorer-types.js').Route} Route */
 /** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').Block>} BlockSnapshot */
 /** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').Transaction>} TransactionSnapshot */
@@ -217,6 +217,13 @@ async function run(operation) {
 
 async function load() {
   await run(async signal => {
+    if (location.search) document.querySelector('meta[name="robots"]')?.setAttribute('content','noindex, follow');
+    const searchQuery = readSearchQuery(location.search);
+    if (searchQuery !== null) {
+      query.value = searchQuery;
+      await resolveSearch(searchQuery,signal,true);
+      return;
+    }
     const route = readRoute(location.search);
     query.value = route.id;
     const robots = document.querySelector('meta[name="robots"]');
@@ -240,14 +247,20 @@ async function load() {
     }
   });
 }
+/** @param {string} value @param {AbortSignal} signal @param {boolean} [replace] */
+async function resolveSearch(value,signal,replace=false) {
+  const id = searchInput(value);
+  const result = await api('search?q='+encodeURIComponent(id),signal);
+  /** @type {{kind:'block'|'transaction'|'address';id:string}} */ const found = result;
+  if (!found || !['block','transaction','address'].includes(found.kind)) throw new ApiError(502);
+  const url = explorerUrl(found.kind,found.id);
+  if (replace) location.replace(url);
+  else location.assign(url);
+}
 search.addEventListener('submit',event => {
   event.preventDefault();
   void run(async signal => {
-    const id = searchInput(query.value);
-    const result = await api('search?q='+encodeURIComponent(id),signal);
-    /** @type {{kind:'block'|'transaction'|'address';id:string}} */ const found = result;
-    if (!found || !['block','transaction','address'].includes(found.kind)) throw new ApiError(502);
-    location.assign(explorerUrl(found.kind,found.id));
+    await resolveSearch(query.value,signal);
   });
 });
 reload.addEventListener('click',() => { void load(); });

@@ -2,7 +2,7 @@
 
 > Understand Bitcoin units: one BTC equals 100,000,000 satoshis.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

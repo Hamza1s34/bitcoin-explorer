@@ -2,7 +2,7 @@
 
 > Convert BTC and satoshis exactly: 1 BTC equals 100,000,000 satoshis. Use the local QBitcoin calculator.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

@@ -2,7 +2,7 @@
 
 > Learn how a child transaction can affect a transaction package’s fee rate.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

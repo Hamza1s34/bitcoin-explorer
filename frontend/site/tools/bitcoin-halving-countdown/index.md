@@ -2,7 +2,7 @@
 
 > Understand a block-based estimate for Bitcoin’s next subsidy halving.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

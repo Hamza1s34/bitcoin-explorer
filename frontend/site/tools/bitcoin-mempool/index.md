@@ -2,7 +2,7 @@
 
 > Understand pending transactions, fee conditions and snapshot freshness.
 
-Status: development. Mode: Public network data.
+Mode: Public network data.
 
 ## Supported behavior
 

@@ -2,7 +2,7 @@
 
 > Learn why confirmation-time estimates remain uncertain.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

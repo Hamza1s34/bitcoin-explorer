@@ -2,7 +2,7 @@
 
 > Learn what a Bitcoin transaction decoder can reveal without broadcasting.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

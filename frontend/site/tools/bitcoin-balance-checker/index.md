@@ -2,7 +2,7 @@
 
 > Understand a public address balance and its privacy implications.
 
-Status: development. Mode: Public network data.
+Mode: Public network data.
 
 ## Supported behavior
 

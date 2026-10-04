@@ -1,13 +1,12 @@
-# QBitcoin — Bitcoin, Without the Noise
+# QBitcoin — Bitcoin Explorer, Wallet Generator & Crypto Tools
 
-> Explore QBitcoin’s Bitcoin explorer and wallet previews, browse 40 development tools, and learn the privacy-first design behind the Bitcoin workspace.
+> Search Bitcoin blocks, transactions and addresses. Create Bitcoin and multi-coin wallets locally, and use fee calculators, transaction decoders and crypto tools.
 
-QBitcoin is in development. The explorer supports live Bitcoin mainnet lookup. Homepage preview rows and wallet balances are illustrative samples. The wallet application remains a preview. Dedicated tools provide local key generation, legacy message signing and explicitly confirmed broadcast.
+Search Bitcoin mainnet from the homepage; results open in the explorer. Local wallet generators support Bitcoin, Ethereum, Litecoin and Dogecoin with explicit network limits. Transaction signing and wallet portfolio management are not provided. Key tools have not received an independent security audit; do not use them with real funds.
 
 - [Explorer](https://qbitcoin.live/bitcoin-explorer/index.md)
-- [Wallet](https://qbitcoin.live/bitcoin-wallet/index.md)
-- [40 development tools](https://qbitcoin.live/tools/index.md)
-
-The wallet architecture requires local key generation and signing. These marketing pages use no analytics or third-party scripts.
+- [Bitcoin wallets](https://qbitcoin.live/bitcoin-wallet/index.md)
+- [All tools](https://qbitcoin.live/tools/index.md)
+- [Features](https://qbitcoin.live/features/index.md)
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

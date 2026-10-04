@@ -42,6 +42,15 @@ export function searchInput(value) {
   throw new ApiError(400);
 }
 
+/** Search forms submit one public identifier; entity routes use readRoute instead.
+ * @param {string} query @returns {string | null} */
+export function readSearchQuery(query) {
+  const params = new URLSearchParams(query);
+  if (!params.has('q')) return null;
+  if (params.getAll('q').length !== 1 || [...params.keys()].some(key => key !== 'q')) throw new ApiError(400);
+  return searchInput(params.get('q') ?? '');
+}
+
 /** @param {URLSearchParams} params @param {string} key */
 function offset(params, key) {
   const value = params.get(key) ?? '0';

@@ -2,7 +2,7 @@
 
 > Learn the review process for increasing a replacement transaction fee.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

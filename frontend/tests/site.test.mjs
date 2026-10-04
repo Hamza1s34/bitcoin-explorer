@@ -19,19 +19,25 @@ test('public pages are static, accessible and have unique metadata', () => {
   const descriptions = new Set();
   const canonicals = new Set();
   const files = htmlFiles(site);
-  assert.equal(files.length, 48);
+  assert.equal(files.length, 60);
   for (const file of files) {
     const html = readFileSync(file, 'utf8');
     assert.match(html, /<html lang="en">/);
     assert.equal((html.match(/<h1>/g) ?? []).length, 1, file);
     assert.match(html, /<main id="main">/);
     const isToolOverview = file.includes(`${join('site', 'tools')}/`) && file !== join(site, 'tools/index.html');
-    assert.match(html, new RegExp(`name="robots" content="${isToolOverview ? 'noindex' : 'index'}, follow"`));
+    const isAlias = file === join(site,'tools/btc-to-satoshi/index.html');
+    assert.match(html, new RegExp(`name="robots" content="${isAlias ? 'noindex' : 'index'}, follow"`));
     if (file === join(site, 'bitcoin-explorer/index.html')) {
       assert.match(html, /<script type="module" src="\/assets\/explorer\.mjs"><\/script>/);
       assert.match(html, /<label for="explorer-query">/);
       assert.match(html, /Never enter a seed phrase or private key/);
       assert.doesNotMatch(html, /<iframe\b|react|main\.tsx/i);
+    } else if (file === join(site,'index.html')) {
+      assert.match(html, /<script type="module" src="\/assets\/explorer-search\.mjs"><\/script>/);
+      assert.match(html, /<label for="explorer-query">/);
+      assert.match(html, /method="get" action="\/bitcoin-explorer\/"/);
+      assert.doesNotMatch(html, /Sample data|search-preview|<iframe\b/i);
     } else if (isToolOverview && !file.includes('/brain-wallet-generator/')) {
       assert.match(html, /<script type="module" src="\/assets\/tools\.mjs"><\/script>/);
       assert.match(html, /<form id="tool-form"/);
@@ -41,15 +47,24 @@ test('public pages are static, accessible and have unique metadata', () => {
       assert.match(html, /<script type="module" src="\/assets\/tools\.mjs"><\/script>/);
       assert.match(html, /<fieldset disabled>/);
       assert.doesNotMatch(html, /<iframe\b|react|main\.tsx/i);
-    } else assert.doesNotMatch(html, /<script\b|<iframe\b|<input\b/i);
+    } else assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")|<iframe\b|<input\b/i);
     const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
     const description = html.match(/name="description" content="([^"]+)"/)?.[1];
     const canonical = html.match(/rel="canonical" href="([^"]+)"/)?.[1];
     assert.ok(title && description && canonical, file);
-    assert.ok(!titles.has(title) && !descriptions.has(description) && !canonicals.has(canonical), file);
-    titles.add(title); descriptions.add(description); canonicals.add(canonical);
+    assert.ok(!titles.has(title) && !descriptions.has(description), file);
+    if (!isAlias) {
+      assert.ok(!canonicals.has(canonical),file);
+      canonicals.add(canonical);
+    }
+    titles.add(title); descriptions.add(description);
     const relative = file.slice(site.length).replace(/index\.html$/, '');
-    assert.equal(canonical, `https://qbitcoin.live${relative}`);
+    assert.equal(canonical, `https://qbitcoin.live${isAlias ? '/tools/btc-satoshi-converter/' : relative}`);
+    const structured = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? 'null');
+    assert.equal(structured?.['@context'],'https://schema.org');
+    assert.equal(structured.url,canonical);
+    assert.match(html, /name="twitter:card"/);
+    assert.doesNotMatch(html, /Development preview|Development tools|Status: development|In development|planned wallet|roadmap/i);
     for (const [, src] of html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
       assert.ok(existsSync(join(site, src)), `${file}: ${src}`);
     }
@@ -62,27 +77,29 @@ test('static links resolve to existing pages or documented API endpoints', () =>
     for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
       if (href.startsWith('#')) {
         assert.ok(html.includes(`id="${href.slice(1)}"`), `${file}: ${href}`);
-      } else if (href.startsWith('https://qbitcoin.live/')) {
+      } else if (href === 'mailto:info@qbitcoin.live') {
         continue;
       } else if (href.startsWith('/api/')) {
         assert.ok(['/api/v1/health', '/api/v1/ready', '/api/v1/tools'].includes(href));
       } else {
-        assert.ok(href.startsWith('/'), href);
-        const base = site;
-        assert.ok(existsSync(join(base, href, href.endsWith('/') ? 'index.html' : '')), `${file}: ${href}`);
+        const url = new URL(href,'https://qbitcoin.live');
+        assert.equal(url.origin,'https://qbitcoin.live');
+        const path = join(site,url.pathname,url.pathname.endsWith('/') ? 'index.html' : '');
+        assert.ok(existsSync(path), `${file}: ${href}`);
+        if (url.hash) assert.ok(readFileSync(path,'utf8').includes(`id="${url.hash.slice(1)}"`),`${file}: ${href}`);
       }
     }
   }
 });
 
-test('React is removed and the HTML wallet preview accepts no secrets', () => {
+test('React is removed and the wallet guide links to local generators without fake balances', () => {
   assert.equal(existsSync(join(root,'app')),false);
   const pkg = JSON.parse(readFileSync(join(root,'package.json'),'utf8'));
   assert.ok(!Object.keys({...pkg.dependencies,...pkg.devDependencies}).some(name => /react/i.test(name)));
   const wallet = readFileSync(join(site, 'bitcoin-wallet/index.html'), 'utf8');
   assert.match(wallet, /Do not enter a seed phrase or private key/);
-  assert.doesNotMatch(wallet, /<input\b|<textarea\b|<script\b|localStorage|sessionStorage|fetch\(/);
-  assert.equal((wallet.match(/<button[^>]*disabled/g) ?? []).length,3);
+  assert.match(wallet, /href="\/tools\/bitcoin-wallet-generator\/"/);
+  assert.doesNotMatch(wallet, /<input\b|<textarea\b|<script type="module"|Sample data|Demo balance|<button[^>]*disabled/);
 });
 
 test('sitemap includes exactly indexable canonical pages and robots advertises it', () => {
@@ -92,8 +109,10 @@ test('sitemap includes exactly indexable canonical pages and robots advertises i
     .map(file => readFileSync(file, 'utf8').match(/rel="canonical" href="([^"]+)"/)[1]);
   assert.deepEqual(listed.toSorted(), expected.toSorted());
   assert.equal(new Set(listed).size, listed.length);
-  assert.equal(listed.length, 7);
-  assert.ok(listed.every(url => !url.includes('/app/') && !url.includes('/tools/bitcoin-')));
+  assert.equal(listed.length, 59);
+  assert.ok(listed.every(url => !url.includes('/app/') && !url.includes('?')));
+  assert.ok(listed.includes('https://qbitcoin.live/tools/bitcoin-wallet-generator/'));
+  assert.ok(!listed.includes('https://qbitcoin.live/tools/btc-to-satoshi/'));
   assert.match(readFileSync(join(site, 'robots.txt'), 'utf8'), /Sitemap: https:\/\/qbitcoin.live\/sitemap.xml/);
 });
 
@@ -108,7 +127,31 @@ test('LLM overview has resolvable markdown summaries and truthful availability',
     assert.match(readFileSync(path, 'utf8'), /^# /);
   }
   const directory = readFileSync(join(site, 'tools/index.html'), 'utf8');
-  assert.equal((directory.match(/class="directory-card"/g) ?? []).length, 40);
+  assert.equal((directory.match(/class="directory-card"/g) ?? []).length, 41);
   const brain = readFileSync(join(site, 'tools/brain-wallet-generator/index.html'), 'utf8');
   assert.match(brain, /Brain wallets are unsafe for real funds/);
+});
+
+test('homepage toolkit and every footer link to all canonical tools and public pages', () => {
+  const home = readFileSync(join(site,'index.html'),'utf8');
+  const toolLinks = [...home.matchAll(/class="tool-link" href="([^"]+)"/g)].map(match=>match[1]);
+  const tools = htmlFiles(join(site,'tools')).filter(file=> !file.endsWith('/tools/index.html') && !file.endsWith('/btc-to-satoshi/index.html'));
+  assert.equal(toolLinks.length,tools.length);
+  for (const file of tools) assert.ok(toolLinks.includes(file.slice(site.length).replace(/index\.html$/,'')),file);
+  const urls = htmlFiles(site).map(file=>file.slice(site.length).replace(/index\.html$/,''));
+  for (const file of htmlFiles(site)) {
+    const footer = readFileSync(file,'utf8').split('<footer>')[1];
+    for (const url of urls.filter(url=>url!=='/')) assert.ok(footer.includes(`href="${url}"`),`${file}: ${url}`);
+    assert.match(footer,/Products/); assert.match(footer,/Features/); assert.match(footer,/Legal/);
+  }
+});
+
+test('EVM workflow uses the local Ethereum contract and policies use the supplied email', () => {
+  const evm = readFileSync(join(site,'tools/evm-wallet-generator/index.html'),'utf8');
+  assert.match(evm,/data-tool="ethereum-wallet-generator" data-execution="local"/);
+  assert.match(evm,/does not sign or submit Ethereum transactions/);
+  for (const path of ['privacy-policy','terms','about','contact']) {
+    const html = readFileSync(join(site,path,'index.html'),'utf8');
+    assert.match(html,/mailto:info@qbitcoin.live/);
+  }
 });

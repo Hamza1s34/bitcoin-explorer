@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const origin = process.env.EXPLORER_TEST_ORIGIN ?? 'http://127.0.0.1:8080';
+const origin = process.argv[2] ?? process.env.EXPLORER_TEST_ORIGIN ?? 'http://127.0.0.1:8080';
 const profile = mkdtempSync(join(tmpdir(),'qbitcoin-explorer-browser-'));
 const chrome = spawn(process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', [
   '--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-background-networking',
@@ -79,12 +79,89 @@ try {
     if(result.exceptionDetails) throw new Error('Browser evaluation failed: '+result.exceptionDetails.text);
     return result.result.value;
   };
+  async function publicPage(path) {
+    await send('Page.navigate',{url:origin+path});
+    for (let attempt=0;attempt<100;attempt++) {
+      await pause(50);
+      if (await evaluate(`location.pathname===${JSON.stringify(path)} && document.readyState==='complete' && Boolean(document.querySelector('footer'))`)) break;
+    }
+    await evaluate('document.fonts.ready');
+  }
+  for (const width of [1440,768,390,320]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<500});
+    for (const path of ['/','/bitcoin-wallet/','/products/','/features/','/about/','/privacy-policy/','/terms/','/contact/','/features/blockchain-search/','/features/local-wallet-creation/','/features/transaction-inspection/','/features/payment-requests/','/features/bitcoin-conversions/']) {
+      await publicPage(path);
+      assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false,path+' at '+width);
+      if (path === '/' && [1440,390].includes(width)) {
+        await evaluate('Promise.allSettled(document.getAnimations().map(animation=>animation.finished))');
+        const capture=await send('Page.captureScreenshot',{format:'png'});
+        writeFileSync(join(tmpdir(),`qbitcoin-home-${width}.png`),Buffer.from(capture.data,'base64'));
+      }
+    }
+  }
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:600,deviceScaleFactor:1,mobile:false});
+  await publicPage('/');
+  assert.equal(await evaluate("getComputedStyle(document.documentElement).scrollBehavior"),'smooth');
+  assert.match(await evaluate("getComputedStyle(document.querySelector('.hero'),'::before').backgroundImage"),/linear-gradient.*radial-gradient/,'Hero has a CSS grid and gradient');
+  await evaluate(`(()=>{const section=document.querySelector('.section-head');window.revealCount=0;const animate=section.animate.bind(section);section.animate=(...args)=>{window.revealCount++;return animate(...args)};section.scrollIntoView({behavior:'instant'});})()`);
+  await pause(150);
+  assert.equal(await evaluate('window.revealCount'),1,'Scroll reveals a section once');
+  await evaluate("scrollTo({top:0,behavior:'instant'})");
+  await pause(100);
+  await evaluate("document.querySelector('.section-head').scrollIntoView({behavior:'instant'})");
+  await pause(100);
+  assert.equal(await evaluate('window.revealCount'),1,'Repeated scrolling does not restart the animation');
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await pause(50);
+  assert.equal(await evaluate("getComputedStyle(document.documentElement).scrollBehavior"),'auto');
+  assert.equal(await evaluate("document.querySelector('.section-head').getAnimations().length"),0,'Preference changes cancel ongoing reveals');
+  await publicPage('/');
+  assert.equal(await evaluate('document.getAnimations().length'),0,'Reduced motion skips entry animations');
+  await send('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  await send('Emulation.setScriptExecutionDisabled',{value:true});
+  await publicPage('/');
+  await pause(600);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.product-card')).opacity"),'1','Content remains visible without JavaScript');
+  assert.equal(await evaluate("document.querySelectorAll('.tool-link').length"),41);
+  await send('Emulation.setScriptExecutionDisabled',{value:false});
+  await publicPage('/');
+  let count=requests.length;
+  await evaluate(`document.querySelector('#explorer-query').value='seed phrase must stay private';document.querySelector('#explorer-search').requestSubmit()`);
+  await pause(100);
+  assert.equal(requests.length,count,'Invalid homepage search makes no API request');
+  assert.equal(await evaluate('location.pathname'),'/','Invalid homepage search does not navigate');
+  assert.equal(await evaluate("document.querySelector('#explorer-query').validity.customError"),true);
+  await evaluate(`document.querySelector('#explorer-query').value='100';document.querySelector('#explorer-query').dispatchEvent(new Event('input'));document.querySelector('#explorer-query').focus()`);
+  await send('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r',unmodifiedText:'\r'});
+  await send('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+  for (let attempt=0;attempt<100;attempt++) {
+    await pause(50);
+    if (await evaluate("location.pathname==='/bitcoin-explorer/' && location.search==='?block=100' && document.querySelector('#explorer-status')?.textContent.includes('Snapshot loaded')")) break;
+  }
+  assert.equal(await evaluate('location.search'),'?block=100','Enter from homepage opens the resolved block');
+  assert.match(await evaluate("document.querySelector('#explorer-results').textContent"),/Block 100/);
+  assert.equal(requests.slice(count).filter(path=>path.includes('/search?q=100')).length,1,'Homepage query resolves once');
+  assert.ok(!requests.slice(count).some(path=>path.endsWith('/overview')),'Query does not fetch an unused overview');
   async function navigate(path) {
     await send('Page.navigate',{url:origin+path});
     await evaluate(`(async()=>{for(let i=0;i<700;i++){if(document.querySelector('#explorer-results')?.getAttribute('aria-busy')==='false' && document.querySelector('#explorer-status')?.textContent!=='Enable JavaScript to load blockchain data.')return;await new Promise(r=>setTimeout(r,50));}throw new Error('Explorer did not finish');})()`);
     await evaluate('document.fonts.ready');
     return evaluate(`({text:document.querySelector('#explorer-results').innerText,status:document.querySelector('#explorer-status').innerText,links:[...document.querySelectorAll('#explorer-results a')].map(a=>({text:a.textContent,href:a.getAttribute('href')})),overflow:document.documentElement.scrollWidth>innerWidth,robots:document.querySelector('meta[name="robots"]').content})`);
   }
+  for (const query of ['?q=words+stay+private','?q=1&q=2','?q=1&tx='+txid]) {
+    count=requests.length;
+    const invalid=await navigate('/bitcoin-explorer/'+query);
+    assert.match(invalid.status,/valid Bitcoin mainnet/);
+    assert.equal(invalid.robots,'noindex, follow');
+    assert.equal(requests.length,count,'Invalid query never reaches API');
+  }
+  for (const code of [404,429,503]) {
+    failure=code;
+    const failed=await navigate('/bitcoin-explorer/?q=100');
+    assert.match(failed.status,code===404?/No result found/:code===429?/Wait a minute/:/temporarily unavailable/);
+    assert.equal(failed.robots,'noindex, follow');
+  }
+  failure=0;
   for(const width of [1440,768,390,320]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<500});
     for(const path of ['/bitcoin-explorer/','/bitcoin-explorer/?block=100','/bitcoin-explorer/?tx='+txid,'/bitcoin-explorer/?address='+address]) {
@@ -112,7 +189,7 @@ try {
   }
   failure=0;badText=true;await navigate('/bitcoin-explorer/?tx='+txid);
   assert.equal(await evaluate("Boolean(window.injected || document.querySelector('#explorer-results img'))"),false);badText=false;
-  await navigate('/bitcoin-explorer/');let count=requests.length;
+  await navigate('/bitcoin-explorer/');count=requests.length;
   await evaluate(`document.querySelector('#explorer-query').value='seed phrase must stay private';document.querySelector('#explorer-search').requestSubmit()`);
   await pause(100);assert.equal(requests.length,count,'Invalid search never reaches API');
   assert.match(await evaluate("document.querySelector('#explorer-status').textContent"),/valid Bitcoin mainnet/);
@@ -137,7 +214,7 @@ try {
   assert.deepEqual(runtimeErrors,[],'No browser exceptions');
   assert.equal((await fetch(origin+'/bitcoin-explorer/?block=100')).headers.get('X-Robots-Tag'),'noindex, follow');
   assert.equal((await fetch(origin+'/app/')).status,404,'Removed app route is not served');
-  console.log('Explorer: 4 viewports, overview/block/transaction/address, pagination, search, XSS, partial history, 404/429/503 and noindex verified.');
+  console.log('Homepage, policies and feature guides: 4 viewports, grid, smooth scrolling, one-time reveals, reduced motion, no-JS content and Enter search verified. Explorer: overview/block/transaction/address, pagination, XSS, partial history, 404/429/503 and noindex verified.');
 } finally {
   ws?.close(); chrome.kill('SIGTERM');
   await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),pause(1000)]);

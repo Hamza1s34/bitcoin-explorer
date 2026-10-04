@@ -1,8 +1,8 @@
 # Bitcoin Fee Estimator
 
-> Learn how fee rate and virtual size affect a Bitcoin transaction fee.
+> Calculate Bitcoin transaction fees from virtual size and a fee rate in sat/vB. Review the resulting fee in satoshis.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

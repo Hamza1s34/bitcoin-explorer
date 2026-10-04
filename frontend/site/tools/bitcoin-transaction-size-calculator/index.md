@@ -2,7 +2,7 @@
 
 > Understand serialized bytes, transaction weight and virtual bytes.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

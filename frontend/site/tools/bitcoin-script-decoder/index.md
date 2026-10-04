@@ -2,7 +2,7 @@
 
 > Read the role of script bytes and opcodes in Bitcoin spending conditions.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

@@ -2,7 +2,7 @@
 
 > Check a Bitcoin mainnet transaction outpoint for an unspent output.
 
-Status: development. Mode: Public network data.
+Mode: Public network data.
 
 ## Supported behavior
 

@@ -1,21 +1,32 @@
 # QBitcoin
 
-> QBitcoin is a Bitcoin workspace in development: a live mainnet explorer, a wallet design preview, and 40 development tools.
+> QBitcoin is a Bitcoin workspace: a live mainnet explorer, local wallet generators and a focused crypto toolkit.
 
-The explorer supports live mainnet blocks, transactions and public address lookup through backend providers. Homepage preview rows and wallet balances are sample data. The wallet app remains a design preview. Tool pages offer local Rust/WASM calculations and key utilities, plus public mainnet lookup and explicitly confirmed broadcast. Local wallet generation supports Bitcoin, Ethereum, Litecoin and Dogecoin with the documented network limits; other chains are not supported currencies. Check each tool for exact inputs and supported behavior. Do not use these unaudited development tools with real funds. Never enter secrets into explorer searches or network lookup tools. The intended wallet model keeps keys and signing on-device; broadcast requires explicit user action.
+The explorer supports live mainnet blocks, transactions and public address lookup through backend providers. The homepage search opens details in the explorer. Tool pages offer local Rust/WASM calculations and key utilities, plus public mainnet lookups and explicitly confirmed broadcast. Local wallet generation supports Bitcoin, Ethereum, Litecoin and Dogecoin with documented network limits; other chains are not supported currencies. The EVM page reuses Ethereum account generation and explains network boundaries. Portfolio management and wallet transaction signing are not provided. Key tools have no independent security audit and must not be used with real funds. Never enter secrets into explorer searches or network lookup tools.
 
-## Product
+## Products and features
 
-- [Overview](https://qbitcoin.live/index.md): Product scope and current development status.
-- [Explorer](https://qbitcoin.live/bitcoin-explorer/index.md): Live mainnet blocks, transactions, bounded address history and lookup privacy.
-- [Wallet](https://qbitcoin.live/bitcoin-wallet/index.md): Local keys, backup-first design and current limitations.
-- [Tool directory](https://qbitcoin.live/tools/index.md): All 40 development tools, grouped by category, with links to detailed tool summaries.
+- [Overview](https://qbitcoin.live/index.md): Homepage search and all tool links.
+- [Products](https://qbitcoin.live/products/index.md): Explorer, local wallets and toolkit.
+- [Features](https://qbitcoin.live/features/index.md): Available workflows and limits.
+- [Blockchain search](https://qbitcoin.live/features/blockchain-search/index.md): Public identifiers and result interpretation.
+- [Local wallet creation](https://qbitcoin.live/features/local-wallet-creation/index.md): Currency, network and private backup choices.
+- [Transaction inspection](https://qbitcoin.live/features/transaction-inspection/index.md): Raw hex, PSBTs, fees and broadcast review.
+- [Payment requests](https://qbitcoin.live/features/payment-requests/index.md): Address, URI and QR workflow.
+- [Bitcoin conversions](https://qbitcoin.live/features/bitcoin-conversions/index.md): Units, supplied fiat prices and encoding.
+- [Explorer](https://qbitcoin.live/bitcoin-explorer/index.md): Mainnet lookup and bounded address history.
+- [Bitcoin wallets](https://qbitcoin.live/bitcoin-wallet/index.md): Wallet creation, networks and backups.
+- [Tool directory](https://qbitcoin.live/tools/index.md): All 40 core tools and the EVM wallet workflow.
+- [EVM wallet generator](https://qbitcoin.live/tools/evm-wallet-generator/index.md): Ethereum account keys and network boundaries.
 
-## Trust and development
+## Resources and policies
 
-- [Security](https://qbitcoin.live/security/index.md): Secret handling, privacy boundaries and lack of independent audit.
-- [Developers](https://qbitcoin.live/developers/index.md): Read-only explorer API, health endpoints and implementation stack.
+- [About](https://qbitcoin.live/about/index.md): Product scope and contact.
+- [Contact](https://qbitcoin.live/contact/index.md): Website feedback, tool questions and privacy inquiries.
+- [Security](https://qbitcoin.live/security/index.md): Secret handling and audit limitations.
+- [Developers](https://qbitcoin.live/developers/index.md): Explorer API and tool contracts.
+- [Privacy Policy](https://qbitcoin.live/privacy-policy/index.md): Local secrets, public lookups and connection information.
+- [Terms](https://qbitcoin.live/terms/index.md): Tool use, backups and broadcast responsibilities.
+- [Brand assets](https://qbitcoin.live/brand-assets/index.md): Palette, fonts and logo downloads.
 
-## Optional
-
-- [Brand assets](https://qbitcoin.live/brand-assets/index.md): Carbon palette, fonts and logo downloads.
+Contact: info@qbitcoin.live. Never send wallet secrets.

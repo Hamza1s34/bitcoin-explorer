@@ -2,7 +2,7 @@
 
 > Understand the explicit review step before broadcasting a signed transaction.
 
-Status: development. Mode: Public network data.
+Mode: Public network data.
 
 ## Supported behavior
 

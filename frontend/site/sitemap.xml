@@ -4,7 +4,59 @@
   <url><loc>https://qbitcoin.live/bitcoin-explorer/</loc></url>
   <url><loc>https://qbitcoin.live/bitcoin-wallet/</loc></url>
   <url><loc>https://qbitcoin.live/tools/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/ethereum-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/litecoin-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/dogecoin-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/multi-coin-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bip39-seed-phrase-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bip39-seed-phrase-validator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/mnemonic-to-seed/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/hd-wallet-derivation/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-address-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/private-key-to-address/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/wif-converter/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/xpub-xprv-decoder/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-paper-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/brain-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-transaction-decoder/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-transaction-broadcast/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-txid-calculator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-fee-estimator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-transaction-size-calculator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/rbf-calculator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/cpfp-calculator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/psbt-decoder/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/psbt-combine-finalize/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-script-decoder/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-utxo-checker/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-message-sign-verify/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-uri-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-qr-code-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-address-validator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-balance-checker/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-confirmation-estimator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-mempool/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-difficulty-adjustment/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-halving-countdown/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-block-reward-calculator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/btc-satoshi-converter/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bitcoin-price-calculator/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/bech32-decoder/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/base58check-decoder/</loc></url>
   <url><loc>https://qbitcoin.live/security/</loc></url>
   <url><loc>https://qbitcoin.live/developers/</loc></url>
   <url><loc>https://qbitcoin.live/brand-assets/</loc></url>
+  <url><loc>https://qbitcoin.live/tools/evm-wallet-generator/</loc></url>
+  <url><loc>https://qbitcoin.live/products/</loc></url>
+  <url><loc>https://qbitcoin.live/features/</loc></url>
+  <url><loc>https://qbitcoin.live/features/blockchain-search/</loc></url>
+  <url><loc>https://qbitcoin.live/features/local-wallet-creation/</loc></url>
+  <url><loc>https://qbitcoin.live/features/transaction-inspection/</loc></url>
+  <url><loc>https://qbitcoin.live/features/payment-requests/</loc></url>
+  <url><loc>https://qbitcoin.live/features/bitcoin-conversions/</loc></url>
+  <url><loc>https://qbitcoin.live/about/</loc></url>
+  <url><loc>https://qbitcoin.live/contact/</loc></url>
+  <url><loc>https://qbitcoin.live/privacy-policy/</loc></url>
+  <url><loc>https://qbitcoin.live/terms/</loc></url>
 </urlset>

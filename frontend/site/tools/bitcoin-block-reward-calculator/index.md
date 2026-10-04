@@ -2,7 +2,7 @@
 
 > Learn the difference between block subsidy and total miner reward.
 
-Status: development. Mode: Runs locally.
+Mode: Runs locally.
 
 ## Supported behavior
 

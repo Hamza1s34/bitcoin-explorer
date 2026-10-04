@@ -29,9 +29,12 @@ Open **http://localhost:8080**. All web requests use the same origin:
 | --- | --- |
 | `/` | Static homepage |
 | `/bitcoin-explorer/` | Live mainnet explorer: search, blocks, transactions and public addresses |
-| `/bitcoin-wallet/` | Plain HTML wallet preview; operations disabled |
+| `/bitcoin-wallet/` | Bitcoin wallet creation guide linking to local generators |
 | `/tools/` | Static tool directory |
-| `/tools/<tool-name>/` | 40 development tools: local Rust/WASM and public Rust APIs |
+| `/tools/<tool-name>/` | 40 core tools plus an EVM account workflow: local Rust/WASM and public Rust APIs |
+| `/products/`, `/features/`, `/about/`, `/contact/` | Product guides, feature directory and contact information |
+| `/features/<feature-name>/` | Dedicated guides for search, wallet creation, transaction inspection, payment requests and conversions |
+| `/privacy-policy/`, `/terms/` | Privacy practices and terms of use |
 | `/brand-assets/` | Carbon palette, typography and downloadable logo/icon |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | Search and machine-readable discovery |
 | `/api/v1/health` | API liveness: `{"status":"ok"}` |
@@ -169,9 +172,11 @@ caches, logs and common key/credential files. `.env.example` is safe to commit
 and contains no password. Ignore rules do not protect secrets in already
 tracked files or arbitrarily named files; review changes before committing.
 
-The seven marketing/resource pages are indexable. All 40 development tool pages,
-and the original `/tools/btc-to-satoshi/` compatibility page remain `noindex`. The sitemap contains only the seven indexable canonical URLs;
-it excludes development tools and explorer entity queries. The wallet application preview accepts no secrets. Dedicated local tool forms process sensitive inputs on-device.
+The 59 canonical public pages are indexable, including the 40 core tools and
+the EVM account workflow. The original `/tools/btc-to-satoshi/` compatibility
+page remains `noindex` and points to the primary converter canonical URL. The
+sitemap excludes that duplicate and explorer entity queries. The wallet guide
+links to generators; dedicated local tool forms process sensitive inputs on-device.
 Seed phrases and private keys must always stay on the
 user's device. Read `AGENTS.md` and `ARCHITECTURE.md` before making changes;
 architecture changes require explicit user approval.
@@ -198,12 +203,21 @@ development and copied unchanged into the build. `npm run build` regenerates
 them automatically; no generator runs in the browser. Vite discovers existing
 static directory indexes at startup. Restart after adding a new route.
 
-The homepage preview uses labeled sample blockchain rows. The wallet uses a
-labeled sample balance and disabled actions. The explorer accepts public
-mainnet identifiers only. Local multi-coin generation supports Bitcoin, Ethereum, Litecoin and Dogecoin within each tool’s documented limits.
-Tool availability must be reviewed before removing `noindex` and adding a tool
-to the sitemap. The wallet application remains a preview; local key tools and legacy message signing live on their own tool pages. Explorer requests go through
-the same-origin Rust API; the browser never contacts upstream providers directly.
+The homepage reuses the explorer search form and public-identifier validation.
+Its hero uses a CSS grid and gradient background. CSS provides short page-entry
+animations, native smooth anchor scrolling and indicators during tool/explorer
+requests. The homepage module reveals small sections once as they enter view;
+it uses no scroll event loop. Reduced-motion preferences disable the animations
+and smooth scrolling, and page content stays visible without JavaScript.
+Submitting a query opens `/bitcoin-explorer/?q=...`, which resolves the identifier
+and opens its details without fetching an unused overview. Every tool is listed
+on the homepage and linked in the grouped shared footer. The wallet guide links
+to local generators and shows no sample balances. Local multi-coin generation
+supports Bitcoin, Ethereum, Litecoin and Dogecoin within each tool’s documented
+limits. The EVM page reuses the Ethereum mainnet generator; it does not add
+other-chain balances or transaction signing. Key tools remain unaudited and must
+not be used with real funds. Explorer requests go through the same-origin Rust
+API; the browser never contacts upstream providers directly.
 
 `llms.txt` links to concise Markdown versions of the public pages following the
 [llms.txt proposal](https://llmstxt.org/). Sitemap generation follows

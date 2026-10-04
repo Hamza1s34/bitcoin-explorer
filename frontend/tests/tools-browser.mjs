@@ -131,6 +131,15 @@ try {
   await navigate('private-key-to-address');const before=requests.length;
   assert.match(await submit('private-key-to-address',{private_key_hex:'00'.repeat(32)}),/Invalid Private Key/);assert.equal(requests.length,before);
   await navigate('btc-to-satoshi');assert.equal(await submit('btc-to-satoshi'),'Complete.');
+  await navigate('evm-wallet-generator');
+  const evmRequests=requests.length;
+  assert.equal(await submit('evm-wallet-generator'),'Complete.');
+  assert.equal(await evaluate("document.querySelector('#tool-form').dataset.tool"),'ethereum-wallet-generator');
+  assert.equal(await evaluate("document.querySelector('#tool-results').textContent.includes('0x')"),true,'EVM page generates Ethereum account output');
+  assert.equal(requests.length,evmRequests,'EVM generation never calls the API');
+  assert.equal(await evaluate('localStorage.length+sessionStorage.length'),0);
+  await evaluate("document.querySelector('#tool-form').reset()");
+  assert.equal(await evaluate("document.querySelector('#tool-results').textContent"),'');
   await send('Page.navigate',{url:`${origin}/tools/brain-wallet-generator/`});
   for(let i=0;i<100;i++){await pause(30);if(await evaluate("location.pathname==='/tools/brain-wallet-generator/' && document.querySelector('h1')?.textContent.includes('Brain')"))break;}
   assert.equal(await evaluate("Boolean(document.querySelector('#tool-form,input,textarea'))"),false,'Brain wallet never collects a phrase');
