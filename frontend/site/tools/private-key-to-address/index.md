@@ -1,21 +1,15 @@
-# Private Key to Bitcoin Address — Overview
+# Private Key to Bitcoin Address
 
 > Understand the relationship between a private key and Bitcoin addresses.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-One private key can correspond to different addresses depending on the public-key representation and script type. Import compatibility needs more information than an address alone.
-
-## Planned workflow
-
-1. Choose the network and script type.
-2. Derive the public information locally.
-3. Verify the address before any use.
+Use the labeled inputs on the HTML page and review the result.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

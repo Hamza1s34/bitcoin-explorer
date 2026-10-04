@@ -1,21 +1,15 @@
-# Dogecoin Wallet Generator — Overview
+# Dogecoin Wallet Generator
 
-> A planned local wallet workflow for the Dogecoin network.
+> Generate a Dogecoin mainnet mnemonic and legacy address locally.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Dogecoin addresses and transactions belong to their own network. This roadmap page does not offer a working Dogecoin wallet or promise a release date.
-
-## Planned workflow
-
-1. Select the Dogecoin network.
-2. Create keys on your device.
-3. Verify your backup and receiving address.
+Dogecoin mainnet legacy addresses, BIP44 account 0.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

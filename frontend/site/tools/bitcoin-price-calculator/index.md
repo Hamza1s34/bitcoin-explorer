@@ -1,21 +1,15 @@
-# BTC to Fiat Calculator — Overview
+# BTC to Fiat Calculator
 
-> Learn how a market-price snapshot translates Bitcoin into fiat value.
+> Convert a BTC amount to fiat using a price you supply.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Fiat conversion depends on the selected currency, price source and timestamp. A displayed estimate does not include every exchange spread, trading fee or market movement.
-
-## Planned workflow
-
-1. Select the fiat currency.
-2. Check the price source and timestamp.
-3. Review the converted value as an estimate.
+Uses your supplied price with 2 decimal currency units, rounded half up. No live price feed or trading-fee adjustment.
 
 ## Security and privacy
 
-Network conditions and prices change. Future results must identify their network, source and update time. Treat estimates as estimates, not guarantees.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

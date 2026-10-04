@@ -1,21 +1,15 @@
-# PSBT Combiner & Finalizer — Overview
+# PSBT Combiner & Finalizer
 
 > Understand combining signatures and preparing a transaction for extraction.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Combining merges compatible PSBT information; finalizing constructs the required final spending data where possible. Neither step should silently authorize signing or network broadcast.
-
-## Planned workflow
-
-1. Check that PSBTs describe the same transaction.
-2. Combine compatible information locally.
-3. Review the final transaction before any broadcast.
+Combine up to 5 compatible PSBTs. Finalization requires existing signatures and supported spending policies. This does not sign or broadcast.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

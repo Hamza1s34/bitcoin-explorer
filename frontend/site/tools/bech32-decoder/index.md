@@ -1,21 +1,15 @@
-# Bech32 / Bech32m Encoder Decoder — Overview
+# Bech32 / Bech32m Encoder Decoder
 
 > Understand checksummed encoding and Bitcoin witness address context.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Bech32 and Bech32m have different checksum constants. Correct Bitcoin address handling must also validate the witness version, program length and intended network rather than only decode text.
-
-## Planned workflow
-
-1. Choose the intended encoding operation.
-2. Inspect the prefix and payload.
-3. Check witness and network rules for Bitcoin addresses.
+Encode or decode Bitcoin witness addresses with version, checksum and network validation.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

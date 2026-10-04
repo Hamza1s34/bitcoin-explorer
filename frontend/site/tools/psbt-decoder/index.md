@@ -1,21 +1,15 @@
-# PSBT Decoder — Overview
+# PSBT Decoder
 
 > Inspect the purpose of a partially signed Bitcoin transaction.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-A PSBT packages transaction details and information used by signing participants. Decoding it should make the intended inputs, outputs and signing state understandable without signing or broadcasting.
-
-## Planned workflow
-
-1. Provide a PSBT in a future local decoder.
-2. Inspect transaction and signing metadata.
-3. Verify every output independently.
+Use the labeled inputs on the HTML page and review the result.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

@@ -1,21 +1,15 @@
-# UTXO Checker — Overview
+# UTXO Checker
 
-> Understand unspent outputs associated with a public Bitcoin address.
+> Check a Bitcoin mainnet transaction outpoint for an unspent output.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Public network data.
 
-## Purpose
+## Supported behavior
 
-Bitcoin balances come from unspent transaction outputs. A checker needs current network information, and unconfirmed or recently spent outputs may change before the next refresh.
-
-## Planned workflow
-
-1. Choose the network.
-2. Look up a public address.
-3. Review output values and confirmation state.
+Check one Bitcoin mainnet outpoint, including the provider's mempool view. Avoids downloading an address's entire UTXO set.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Public blockchain lookups are shared with data providers. Results show their network, source and timestamp. Broadcast requires a separate explicit action after reviewing the transaction outputs and fee.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

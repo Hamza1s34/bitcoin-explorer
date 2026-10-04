@@ -24,26 +24,21 @@ Goals:
 - Unique SEO content per page
 - Static/CDN-cacheable wherever possible
 
-Do not use React for pages whose main purpose is SEO/content.
+Do not use React. All website pages use plain HTML and CSS.
 
-#### App UI
-Use **React + TypeScript** for interactive pages that do not need search indexing.
+#### Interactive UI
+Use **plain HTML + CSS + minimal JavaScript modules** on the existing public URLs.
 
-Examples:
-- `/app/explorer`
-- `/app/wallet`
-- `/app/tools/*`
-- dashboards and advanced interactive views
+- Explorer lives directly at `/bitcoin-explorer/`.
+- Wallet lives directly at `/bitcoin-wallet/`.
+- Tools live at their dedicated `/tools/*` URLs.
+- There is no separate React app or `/app/` route tree.
+- Keep essential content and navigation in crawlable HTML.
+- Load page-specific JavaScript only for interactions that require it.
+- Cancel obsolete API requests and fetch only required fields.
+- Paginate large results and do not index arbitrary explorer entity query URLs.
 
-These pages may use `noindex` where appropriate.
-
-Keep React bundles small:
-- route-based code splitting
-- lazy-load expensive components
-- avoid unnecessary dependencies
-- avoid unnecessary re-renders
-- cancel obsolete API requests
-- fetch only required fields
+This replaces the React app split, as approved by the user on 2026-10-04.
 
 ---
 
@@ -131,7 +126,7 @@ Never cache wallet secrets.
 Preferred data flow:
 
 ```text
-React / Static Pages
+HTML / Minimal JavaScript
         |
         v
      Rust API
@@ -145,6 +140,12 @@ Bitcoin Core / Esplora / Electrum / trusted providers
 ```
 
 Prefer self-hosted Bitcoin infrastructure as the project grows.
+
+The initial mainnet explorer uses `https://bitcoin-rpc.publicnode.com` as its
+primary read-only Bitcoin Core RPC and `https://bitcoin-mainnet.gateway.tatum.io`
+as its fallback. Free Blockstream Esplora indexing supplies public address
+balances and paginated confirmed address history. All provider requests go
+through the Rust backend; no wallet secrets or RPC credentials reach the browser.
 
 Immutable blockchain data may be cached aggressively after confirmation where safe.
 
@@ -212,8 +213,8 @@ Priority:
 6. CPU/RAM efficiency
 
 Targets:
-- static SEO pages served directly from CDN/cache
-- minimal JavaScript on marketing pages
+- static HTML served directly from CDN/cache
+- no JavaScript on content-only pages; minimal page-specific modules for explorer/wallet/tools
 - fast Rust API responses
 - PostgreSQL queries backed by appropriate indexes
 - Redis used for hot public data
@@ -232,7 +233,7 @@ Cloudflare/CDN
      |
      +--> Static HTML/CSS/JS
      |
-     +--> React App
+     +--> Page-specific JavaScript
      |
      v
 Nginx / Caddy
@@ -260,6 +261,6 @@ Use:
 
 ## Core Rule
 
-**Static HTML for SEO. React for application UI. Rust for backend. PostgreSQL for durable data. Redis for hot temporary data. Wallet secrets stay entirely client-side.**
+**HTML and CSS for every page. Minimal JavaScript for interactions on the same URLs. Rust for backend. PostgreSQL for durable data. Redis for hot temporary data. Wallet secrets stay entirely client-side.**
 
 Prefer the smallest, fastest, safest implementation that solves the requirement correctly.

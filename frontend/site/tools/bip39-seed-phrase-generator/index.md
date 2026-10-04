@@ -1,21 +1,15 @@
-# BIP39 Seed Phrase Generator — Overview
+# BIP39 Seed Phrase Generator
 
-> An introduction to mnemonic generation and secure local backups.
+> Generate an English BIP39 mnemonic using cryptographic randomness locally.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-BIP39 describes how random entropy and a checksum become a mnemonic. A future generator must use cryptographically secure randomness and keep the mnemonic on your device.
-
-## Planned workflow
-
-1. Select a supported mnemonic length.
-2. Generate securely on your device.
-3. Record and verify a private offline backup.
+English BIP39 word list. Choose 12, 15, 18, 21 or 24 words.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

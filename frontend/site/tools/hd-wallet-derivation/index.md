@@ -1,21 +1,15 @@
-# HD Wallet Derivation Explorer — Overview
+# HD Wallet Derivation Explorer
 
-> Explore the planned view of HD wallet paths and account structure.
+> Derive a bounded set of Bitcoin addresses locally from a seed and path.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Hierarchical deterministic wallets organize keys in a tree. Network, account, address type and derivation path all matter when recovering the same addresses in another wallet.
-
-## Planned workflow
-
-1. Select the network and address standard.
-2. Review the derivation path.
-3. Inspect a bounded set of derived addresses locally.
+Derive up to 20 addresses from a parent path. Seed must contain 16–64 bytes.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

@@ -1,21 +1,15 @@
-# RBF Fee Bump Calculator — Overview
+# RBF Fee Bump Calculator
 
 > Learn the review process for increasing a replacement transaction fee.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Replace-by-fee creates a replacement transaction under applicable node policy. Fee requirements and wallet support matter; an increased fee alone does not guarantee acceptance or confirmation.
-
-## Planned workflow
-
-1. Review the original transaction and wallet support.
-2. Estimate the replacement fee.
-3. Inspect outputs before authorizing a replacement.
+Single conflict with no descendants. Relay rate is node-specific. This calculation cannot guarantee replacement acceptance.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

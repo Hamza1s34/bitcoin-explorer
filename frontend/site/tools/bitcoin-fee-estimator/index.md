@@ -1,21 +1,15 @@
-# Bitcoin Fee Estimator — Overview
+# Bitcoin Fee Estimator
 
 > Learn how fee rate and virtual size affect a Bitcoin transaction fee.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Bitcoin transaction fees depend on virtual size and the fee rate selected. An estimate based on mempool conditions can change quickly and cannot guarantee inclusion in a particular block.
-
-## Planned workflow
-
-1. Check the network and estimate timestamp.
-2. Choose a target fee rate.
-3. Review the fee for your transaction’s virtual size.
+Ceiling of vsize × fee rate. Enter a fee rate explicitly; network recommendations are available separately.
 
 ## Security and privacy
 
-Network conditions and prices change. Future results must identify their network, source and update time. Treat estimates as estimates, not guarantees.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

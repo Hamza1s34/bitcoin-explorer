@@ -1,21 +1,15 @@
-# Base58Check Encoder Decoder — Overview
+# Base58Check Encoder Decoder
 
 > Understand Base58Check payloads, version bytes and checksums.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Base58Check encodes versioned data with a checksum. Different payloads may represent public addresses or private key exports; checksum validity alone does not establish that a payload is safe to share.
-
-## Planned workflow
-
-1. Identify the expected payload type.
-2. Decode or encode locally.
-3. Review the version and checksum result.
+Runs locally because Base58Check can contain private keys. This encoding is not encryption.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

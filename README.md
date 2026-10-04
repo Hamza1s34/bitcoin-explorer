@@ -1,9 +1,8 @@
 # QBitcoin
 
 An initial codebase skeleton following [ARCHITECTURE.md](ARCHITECTURE.md).
-Public pages use plain HTML and CSS; app pages use React and TypeScript.
-The Rust API connects to PostgreSQL and Redis. Blockchain tools and wallet
-operations are placeholders and are not ready for real funds.
+All pages use plain HTML and CSS. The explorer adds page-specific native JavaScript.
+The Rust API connects to PostgreSQL and Redis. Wallet operations and tool pages remain in development and are not ready for real funds.
 
 ## Start everything with one command
 
@@ -29,14 +28,12 @@ Open **http://localhost:8080**. All web requests use the same origin:
 | URL | Purpose |
 | --- | --- |
 | `/` | Static homepage |
-| `/bitcoin-explorer/` | Static explorer introduction |
-| `/bitcoin-wallet/` | Static wallet introduction |
+| `/bitcoin-explorer/` | Live mainnet explorer: search, blocks, transactions and public addresses |
+| `/bitcoin-wallet/` | Plain HTML wallet preview; operations disabled |
 | `/tools/` | Static tool directory |
-| `/tools/<tool-name>/` | 40 planned tool landing pages; no inputs or operations |
+| `/tools/<tool-name>/` | 40 development tools: local Rust/WASM and public Rust APIs |
 | `/brand-assets/` | Carbon palette, typography and downloadable logo/icon |
 | `/sitemap.xml`, `/robots.txt`, `/llms.txt` | Search and machine-readable discovery |
-| `/app/` | React app preview |
-| `/app/explorer/`, `/app/wallet/`, `/app/tools/` | Lazy-loaded app sections |
 | `/api/v1/health` | API liveness: `{"status":"ok"}` |
 | `/api/v1/ready` | PostgreSQL/Redis readiness: HTTP 200 or 503 |
 
@@ -60,7 +57,7 @@ ephemeral cache and does not persist its data. Stopping does not delete
 PostgreSQL data. Keep the generated `.env`: changing the password alone will
 not update credentials inside an existing PostgreSQL volume.
 
-HTML, CSS and app source edits are mounted into the frontend container and
+HTML, CSS and native JavaScript edits are mounted into the frontend container and
 update during development. After backend, dependency or configuration edits,
 stop and rerun `./dev` to rebuild. If startup fails, inspect the service logs
 shown in the same terminal; address the error and rerun the command. If port
@@ -71,18 +68,17 @@ shown in the same terminal; address the error and rerun the command. If port
 ```text
 frontend/
   site/                 Plain HTML pages and shared CSS; copied unchanged
-  app/                  React/TypeScript entries and lazy-loaded pages
   tests/                Static page and build contract checks
 backend/
   src/
     api/                Health/readiness routes and minimal JSON errors
-    bitcoin/            Reserved Bitcoin protocol utilities
-    explorer/           Reserved public blockchain queries
+    bitcoin/            Mainnet address and transaction validation
+    explorer/           Public blockchain queries and bounded pagination
     wallet_api/         Reserved public wallet network APIs
-    tools/              Reserved public tool APIs
+    tools/              Public calculations, lookups and explicit broadcast
     cache/              Shared Redis connection with bounded reconnects
     db/                 Bounded PostgreSQL connection pool
-    providers/          Reserved upstream integrations
+    providers/          Validated RPC fallback and address indexing
     security/           HTTP response protections
 scripts/                Development lifecycle checks
 compose.yaml            Local services; not a production deployment
@@ -90,8 +86,23 @@ dev                     One-command start/stop launcher
 ```
 
 There is no application database schema yet. Add migrations when a feature
-actually needs persistent data. Upstream blockchain services, authentication,
-key derivation, signing and broadcasting are not implemented.
+actually needs persistent data. Authentication and the wallet application are not implemented. The tool pages implement local key derivation/message signing and an explicitly confirmed broadcaster; see [backend/TOOLS.md](backend/TOOLS.md) for supported behavior, tests and WASM builds.
+Explorer RPC uses PublicNode with Tatum fallback. Free Blockstream Esplora supplies
+address summaries and confirmed history. Amounts are decimal satoshi strings.
+Explorer pages fetch on navigation or explicit Refresh; there is no background polling.
+
+Explorer cache keys use `qb:explorer:v1:mainnet:` followed by the overview,
+height, block hash, transaction ID plus optional block hint, or address plus
+history cursor. All currently expire after 15 seconds; expired entries are not
+served. Failed requests are not cached, and cache outages return HTTP 503.
+Pagination slices the cached block or transaction data. Identical misses are
+coalesced in-process; upstream requests share a four-request concurrency limit.
+The Redis-backed quota allows 120 requests per 60 seconds per connected peer.
+Development proxy users share that peer; production needs a trusted edge policy.
+
+Production hosting must apply `X-Robots-Tag: noindex, follow` to explorer URLs
+with a query string, as the development server does. The base explorer remains
+indexable with a canonical URL; arbitrary entity views are excluded from the sitemap.
 
 ## Checks
 
@@ -105,20 +116,38 @@ npm --prefix frontend run build
 cargo fmt --manifest-path backend/Cargo.toml --check
 cargo test --manifest-path backend/Cargo.toml --locked
 cargo clippy --manifest-path backend/Cargo.toml --locked --all-targets -- -D warnings
+cargo test --manifest-path backend/tools-core/Cargo.toml --locked
+cargo test --manifest-path backend/local-tools/Cargo.toml --locked
 python3 -m unittest discover -s scripts -p 'test_*.py'
 ```
 
-After starting the stack, verify actual dependency connections:
+Tool browser tests start their own static server and use local WASM and network fixtures:
+
+```sh
+npm --prefix frontend run test:tools
+```
+
+After starting the stack, verify the explorer browser UI with API fixtures:
+
+```sh
+npm --prefix frontend run test:browser
+# Include actual provider-backed browser flows:
+EXPLORER_TEST_LIVE=1 npm --prefix frontend run test:browser
+```
+
+These checks use a separate headless Chrome profile. Set `CHROME_BIN` if Chrome
+is installed elsewhere, and `EXPLORER_TEST_ORIGIN` for a different local origin.
+
+Verify actual dependency connections:
 
 ```sh
 curl --fail http://localhost:8080/api/v1/health
 curl --fail http://localhost:8080/api/v1/ready
 ```
 
-The frontend build writes `frontend/dist/`, including untouched static HTML and
-the app entries. Production hosting must serve directory indexes and route
-`/api` to the backend. Production TLS, rate limiting, provider configuration
-and deployment hardening still need to be implemented before a public launch.
+The frontend build writes `frontend/dist/`, including untouched static HTML and native JavaScript modules. Production hosting must serve directory indexes and route
+`/api` to the backend. Production TLS, trusted proxy rate limiting policy
+and deployment hardening still need review before a public launch.
 
 ## Configuration and security
 
@@ -140,10 +169,9 @@ caches, logs and common key/credential files. `.env.example` is safe to commit
 and contains no password. Ignore rules do not protect secrets in already
 tracked files or arbitrarily named files; review changes before committing.
 
-The seven marketing/resource pages are indexable. All 40 planned tool pages,
-the original `/tools/btc-to-satoshi/` compatibility page, and React app previews
-remain `noindex`. The sitemap contains only the seven indexable canonical URLs;
-it excludes unfinished tools and app pages. Wallet pages accept no secrets.
+The seven marketing/resource pages are indexable. All 40 development tool pages,
+and the original `/tools/btc-to-satoshi/` compatibility page remain `noindex`. The sitemap contains only the seven indexable canonical URLs;
+it excludes development tools and explorer entity queries. The wallet application preview accepts no secrets. Dedicated local tool forms process sensitive inputs on-device.
 Seed phrases and private keys must always stay on the
 user's device. Read `AGENTS.md` and `ARCHITECTURE.md` before making changes;
 architecture changes require explicit user approval.
@@ -153,7 +181,7 @@ architecture changes require explicit user approval.
 The default theme is **QBitcoin Carbon**: charcoal surfaces, off-white text,
 Bitcoin orange actions, and 8px card corners. Inter and JetBrains Mono are
 locally hosted Latin subsets with `font-display: swap` and bundled OFL notices.
-There are no marketing-page scripts, analytics, remote fonts or image libraries.
+Explorer and interactive tool pages load native JavaScript; local tools load Rust/WASM on demand. There are no analytics, remote fonts or image libraries.
 Light mode is a later addition. The logo is a generated transparent bitmap;
 the wordmark is live text. Downloads and usage guidance are at `/brand-assets/`.
 
@@ -170,19 +198,18 @@ development and copied unchanged into the build. `npm run build` regenerates
 them automatically; no generator runs in the browser. Vite discovers existing
 static directory indexes at startup. Restart after adding a new route.
 
-The homepage and app previews use clearly labeled sample blockchain rows and
-wallet balances. Wallet buttons are disabled, and landing pages do not accept
-inputs. Multi-chain tools are roadmap entries, not a claim of chain support.
+The homepage preview uses labeled sample blockchain rows. The wallet uses a
+labeled sample balance and disabled actions. The explorer accepts public
+mainnet identifiers only. Local multi-coin generation supports Bitcoin, Ethereum, Litecoin and Dogecoin within each tool’s documented limits.
 Tool availability must be reviewed before removing `noindex` and adding a tool
-to the sitemap. No provider, wallet or cryptographic functionality was added
-by this design work.
+to the sitemap. The wallet application remains a preview; local key tools and legacy message signing live on their own tool pages. Explorer requests go through
+the same-origin Rust API; the browser never contacts upstream providers directly.
 
 `llms.txt` links to concise Markdown versions of the public pages following the
 [llms.txt proposal](https://llmstxt.org/). Sitemap generation follows
 [Google’s canonical URL guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
 
 Stack references: [Vite](https://vite.dev/guide/),
-[React lazy loading](https://react.dev/reference/react/lazy),
 [Axum](https://docs.rs/axum/0.8.9/axum/),
 [SQLx](https://docs.rs/sqlx/0.8.6/sqlx/),
 [Redis client](https://docs.rs/redis/1.7.1/redis/), and

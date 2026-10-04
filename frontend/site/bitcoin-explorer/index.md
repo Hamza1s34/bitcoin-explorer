@@ -1,7 +1,7 @@
-# Bitcoin Explorer — A Clearer View
+# Bitcoin Explorer — Blocks, Transactions & Addresses
 
-> Preview QBitcoin’s clean Bitcoin explorer design and learn how blocks, transactions and public addresses fit together. Live lookup is still in development.
+> Explore Bitcoin mainnet blocks, transactions and public addresses with source-labeled network snapshots and paginated address history.
 
-The explorer is a design preview. Its block and transaction rows are sample data, with no live provider connection. Planned features include transaction details, block summaries and paginated public address history. Never put a seed phrase or private key in a search. Public address lookups can have privacy implications.
+The mainnet explorer runs directly on this URL using plain HTML, CSS and a small native JavaScript module. Live public data is served through the Rust API. Block and transaction RPC uses PublicNode with Tatum fallback; the free Blockstream Esplora index supplies address summaries and confirmed history. Data is provider-reported, not independently verified consensus. Results show their source and update time. Histories and transaction details are paginated, with exact satoshi amounts. Refresh explicitly for current data. Never enter wallet secrets. The wallet application remains a preview; dedicated tools provide local keys, legacy message signing and confirmed broadcast.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

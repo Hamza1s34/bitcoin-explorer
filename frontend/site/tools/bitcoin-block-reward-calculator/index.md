@@ -1,21 +1,15 @@
-# Bitcoin Block Reward Calculator — Overview
+# Bitcoin Block Reward Calculator
 
 > Learn the difference between block subsidy and total miner reward.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-A block’s miner reward includes the subsidy and eligible transaction fees. The subsidy follows the halving schedule, while fees vary from block to block.
-
-## Planned workflow
-
-1. Choose the block height.
-2. Determine the scheduled subsidy.
-3. Keep actual transaction fees separate.
+Use the labeled inputs on the HTML page and review the result.
 
 ## Security and privacy
 
-Network conditions and prices change. Future results must identify their network, source and update time. Treat estimates as estimates, not guarantees.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

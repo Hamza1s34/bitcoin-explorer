@@ -1,4 +1,4 @@
-use crate::{AppState, security};
+use crate::{AppState, explorer, security, tools};
 use axum::{Json, Router, extract::State, http::StatusCode, middleware, routing::get};
 use serde::Serialize;
 use std::time::Duration;
@@ -35,6 +35,9 @@ fn liveness_router<S: Clone + Send + Sync + 'static>() -> Router<S> {
 pub fn router(state: AppState) -> Router {
     liveness_router::<AppState>()
         .route("/api/v1/ready", get(ready))
+        .merge(explorer::router())
+        .merge(tools::router())
+        .layer(axum::Extension(state.cache.clone()))
         .layer(middleware::from_fn(security::response_headers))
         .with_state(state)
 }

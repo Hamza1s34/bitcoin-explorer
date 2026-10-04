@@ -13,4 +13,5 @@ pub mod wallet_api;
 pub struct AppState {
     pub db: sqlx::PgPool,
     pub cache: redis::aio::ConnectionManager,
+    pub explorer: std::sync::Arc<explorer::Explorer>,
 }

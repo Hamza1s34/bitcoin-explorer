@@ -1,21 +1,15 @@
-# Bitcoin Address Balance Checker — Overview
+# Bitcoin Address Balance Checker
 
 > Understand a public address balance and its privacy implications.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Public network data.
 
-## Purpose
+## Supported behavior
 
-An address balance is a snapshot derived from network data. It is not necessarily a whole wallet’s balance, and querying a public address can disclose interest in that address to a data provider.
-
-## Planned workflow
-
-1. Choose the network.
-2. Look up a public address.
-3. Review confirmed and unconfirmed information separately.
+Use the labeled inputs on the HTML page and review the result.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Public blockchain lookups are shared with data providers. Results show their network, source and timestamp. Broadcast requires a separate explicit action after reviewing the transaction outputs and fee.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

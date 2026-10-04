@@ -1,21 +1,15 @@
-# Transaction Confirmation Estimator — Overview
+# Transaction Confirmation Estimator
 
 > Learn why confirmation-time estimates remain uncertain.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-An estimate can consider transaction fee rate and current mempool conditions. Block arrival times and incoming transactions vary, so an estimated window is not a guaranteed confirmation time.
-
-## Planned workflow
-
-1. Look up the transaction’s public identifier.
-2. Check fee rate and current network conditions.
-3. Reassess the estimate as conditions change.
+Expected duration at the 600-second Bitcoin target spacing. This does not predict mempool inclusion or lookup a transaction.
 
 ## Security and privacy
 
-Network conditions and prices change. Future results must identify their network, source and update time. Treat estimates as estimates, not guarantees.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

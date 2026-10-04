@@ -1,21 +1,15 @@
-# Bitcoin Wallet Generator — Overview
+# Bitcoin Wallet Generator
 
-> Understand the planned workflow for creating a Bitcoin wallet locally.
+> Generate a Bitcoin mnemonic and receiving address locally with Rust/WASM.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-A Bitcoin wallet manages keys and the addresses derived from them. QBitcoin plans to keep creation on your device, with a deliberate backup step before any use.
-
-## Planned workflow
-
-1. Choose the Bitcoin network.
-2. Generate keys locally.
-3. Verify your backup before receiving funds.
+Use the labeled inputs on the HTML page and review the result.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

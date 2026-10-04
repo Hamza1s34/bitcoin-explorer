@@ -1,21 +1,15 @@
-# BTC to Satoshi Converter — Overview
+# BTC to Satoshi Converter
 
 > Understand Bitcoin units: one BTC equals 100,000,000 satoshis.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Satoshis are Bitcoin’s smallest on-chain denomination. Exact conversion should use integer arithmetic or decimal-safe parsing rather than introduce floating-point rounding into money values.
-
-## Planned workflow
-
-1. Choose BTC or satoshis as the input unit.
-2. Convert using 100,000,000 satoshis per BTC.
-3. Review decimal precision before using the result.
+Use the labeled inputs on the HTML page and review the result.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

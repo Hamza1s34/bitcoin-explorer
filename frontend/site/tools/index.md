@@ -1,20 +1,20 @@
 # Bitcoin Tools — 40 Focused Utilities
 
-> Browse QBitcoin’s 40 planned tools for wallet education, transaction inspection, fee analysis, public addresses, network data and encoding.
+> Browse QBitcoin’s 40 development tools for wallet education, transaction inspection, fee analysis, public addresses, network data and encoding.
 
-All 40 tools are planned and unavailable. Multi-chain tools are future roadmap items. Brain wallets are educational only and unsafe for real funds.
+40 development tools: local Rust/WASM calculations, local wallet utilities and public mainnet lookup APIs. Multi-coin generation supports Bitcoin, Ethereum, Litecoin and Dogecoin with the documented network limits. Brain wallets are educational only and unsafe for real funds.
 
 ## Wallets & keys
 
-- [Bitcoin Wallet Generator](https://qbitcoin.live/tools/bitcoin-wallet-generator/index.md): Understand the planned workflow for creating a Bitcoin wallet locally.
-- [Ethereum Wallet Generator](https://qbitcoin.live/tools/ethereum-wallet-generator/index.md): A future Ethereum wallet workflow, separate from Bitcoin.
-- [Litecoin Wallet Generator](https://qbitcoin.live/tools/litecoin-wallet-generator/index.md): Explore the future Litecoin wallet roadmap and network separation.
-- [Dogecoin Wallet Generator](https://qbitcoin.live/tools/dogecoin-wallet-generator/index.md): A planned local wallet workflow for the Dogecoin network.
+- [Bitcoin Wallet Generator](https://qbitcoin.live/tools/bitcoin-wallet-generator/index.md): Generate a Bitcoin mnemonic and receiving address locally with Rust/WASM.
+- [Ethereum Wallet Generator](https://qbitcoin.live/tools/ethereum-wallet-generator/index.md): Generate an Ethereum mainnet mnemonic and EIP55 address locally.
+- [Litecoin Wallet Generator](https://qbitcoin.live/tools/litecoin-wallet-generator/index.md): Generate a Litecoin mainnet mnemonic and legacy address locally.
+- [Dogecoin Wallet Generator](https://qbitcoin.live/tools/dogecoin-wallet-generator/index.md): Generate a Dogecoin mainnet mnemonic and legacy address locally.
 - [Multi-Coin Wallet Generator](https://qbitcoin.live/tools/multi-coin-wallet-generator/index.md): Learn why each currency needs explicit network and address handling.
-- [BIP39 Seed Phrase Generator](https://qbitcoin.live/tools/bip39-seed-phrase-generator/index.md): An introduction to mnemonic generation and secure local backups.
+- [BIP39 Seed Phrase Generator](https://qbitcoin.live/tools/bip39-seed-phrase-generator/index.md): Generate an English BIP39 mnemonic using cryptographic randomness locally.
 - [BIP39 Seed Phrase Validator](https://qbitcoin.live/tools/bip39-seed-phrase-validator/index.md): Understand mnemonic word-list and checksum validation.
 - [Mnemonic to Seed Converter](https://qbitcoin.live/tools/mnemonic-to-seed/index.md): Learn the distinction between a mnemonic phrase and its derived seed.
-- [HD Wallet Derivation Explorer](https://qbitcoin.live/tools/hd-wallet-derivation/index.md): Explore the planned view of HD wallet paths and account structure.
+- [HD Wallet Derivation Explorer](https://qbitcoin.live/tools/hd-wallet-derivation/index.md): Derive a bounded set of Bitcoin addresses locally from a seed and path.
 - [Private Key to Bitcoin Address](https://qbitcoin.live/tools/private-key-to-address/index.md): Understand the relationship between a private key and Bitcoin addresses.
 - [WIF Converter](https://qbitcoin.live/tools/wif-converter/index.md): An overview of Bitcoin private-key export encoding.
 - [XPUB / XPRV Decoder](https://qbitcoin.live/tools/xpub-xprv-decoder/index.md): Understand extended-key metadata and the risks of sharing it.
@@ -38,7 +38,7 @@ All 40 tools are planned and unavailable. Multi-chain tools are future roadmap i
 ## Addresses & payments
 
 - [Bitcoin Address Generator](https://qbitcoin.live/tools/bitcoin-address-generator/index.md): Learn how network and address type shape a Bitcoin receiving address.
-- [UTXO Checker](https://qbitcoin.live/tools/bitcoin-utxo-checker/index.md): Understand unspent outputs associated with a public Bitcoin address.
+- [UTXO Checker](https://qbitcoin.live/tools/bitcoin-utxo-checker/index.md): Check a Bitcoin mainnet transaction outpoint for an unspent output.
 - [Bitcoin Payment URI Generator](https://qbitcoin.live/tools/bitcoin-uri-generator/index.md): Learn how a Bitcoin payment request can include an address and amount.
 - [Bitcoin QR Payment Generator](https://qbitcoin.live/tools/bitcoin-qr-code-generator/index.md): Understand QR codes for sharing a Bitcoin payment request.
 - [Bitcoin Address Validator](https://qbitcoin.live/tools/bitcoin-address-validator/index.md): Learn what address-format validation can and cannot tell you.
@@ -55,7 +55,7 @@ All 40 tools are planned and unavailable. Multi-chain tools are future roadmap i
 ## Converters & encoding
 
 - [BTC to Satoshi Converter](https://qbitcoin.live/tools/btc-satoshi-converter/index.md): Understand Bitcoin units: one BTC equals 100,000,000 satoshis.
-- [BTC to Fiat Calculator](https://qbitcoin.live/tools/bitcoin-price-calculator/index.md): Learn how a market-price snapshot translates Bitcoin into fiat value.
+- [BTC to Fiat Calculator](https://qbitcoin.live/tools/bitcoin-price-calculator/index.md): Convert a BTC amount to fiat using a price you supply.
 - [Bech32 / Bech32m Encoder Decoder](https://qbitcoin.live/tools/bech32-decoder/index.md): Understand checksummed encoding and Bitcoin witness address context.
 - [Base58Check Encoder Decoder](https://qbitcoin.live/tools/base58check-decoder/index.md): Understand Base58Check payloads, version bytes and checksums.
 

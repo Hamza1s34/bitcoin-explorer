@@ -1,21 +1,15 @@
-# Litecoin Wallet Generator — Overview
+# Litecoin Wallet Generator
 
-> Explore the future Litecoin wallet roadmap and network separation.
+> Generate a Litecoin mainnet mnemonic and legacy address locally.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Litecoin is a separate blockchain with its own address prefixes and network parameters. A future implementation must explicitly select Litecoin rather than reuse Bitcoin settings.
-
-## Planned workflow
-
-1. Select the Litecoin network.
-2. Generate a local key and address.
-3. Check the network before funding.
+Litecoin mainnet legacy addresses, BIP44 account 0.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

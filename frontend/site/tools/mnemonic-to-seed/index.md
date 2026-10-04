@@ -1,21 +1,15 @@
-# Mnemonic to Seed Converter — Overview
+# Mnemonic to Seed Converter
 
 > Learn the distinction between a mnemonic phrase and its derived seed.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-BIP39 derives a binary seed from a mnemonic and an optional passphrase. A different passphrase produces a different seed; there is no reliable warning that you entered the wrong passphrase.
-
-## Planned workflow
-
-1. Review the mnemonic standard.
-2. Derive the seed locally.
-3. Confirm the intended wallet without exposing either secret.
+English BIP39 with Unicode normalization. The optional passphrase changes the wallet.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

@@ -4,6 +4,7 @@ pub struct Config {
     pub bind_addr: SocketAddr,
     pub database_url: String,
     pub redis_url: String,
+    pub tatum_rpc_api_key: Option<String>,
 }
 
 impl Config {
@@ -19,6 +20,9 @@ impl Config {
                 .map_err(|_| "BIND_ADDR must be an IP address and port")?,
             database_url: required("DATABASE_URL")?,
             redis_url: required("REDIS_URL")?,
+            tatum_rpc_api_key: env::var("TATUM_RPC_API_KEY")
+                .ok()
+                .filter(|value| !value.is_empty()),
         })
     }
 }

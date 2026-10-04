@@ -1,21 +1,15 @@
-# Bitcoin Mempool Dashboard — Overview
+# Bitcoin Mempool Dashboard
 
 > Understand pending transactions, fee conditions and snapshot freshness.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Public network data.
 
-## Purpose
+## Supported behavior
 
-A mempool is a node’s view of unconfirmed transactions. Different nodes can have different views, so a dashboard should identify its network, data source and last update.
-
-## Planned workflow
-
-1. Select the network.
-2. Review pending transaction and fee summaries.
-3. Check source and update time before making decisions.
+Use the labeled inputs on the HTML page and review the result.
 
 ## Security and privacy
 
-Network conditions and prices change. Future results must identify their network, source and update time. Treat estimates as estimates, not guarantees.
+Public blockchain lookups are shared with data providers. Results show their network, source and timestamp. Broadcast requires a separate explicit action after reviewing the transaction outputs and fee.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

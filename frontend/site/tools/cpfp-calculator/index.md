@@ -1,21 +1,15 @@
-# CPFP Fee Calculator — Overview
+# CPFP Fee Calculator
 
 > Learn how a child transaction can affect a transaction package’s fee rate.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-Child-pays-for-parent uses a child spending an available parent output. The combined fee and size help assess the package, but relay and mining policies can affect the result.
-
-## Planned workflow
-
-1. Review the parent and spendable output.
-2. Estimate the child’s size and fee.
-3. Assess the combined package fee rate.
+Single parent and child. Apply the child's standalone relay floor separately; package acceptance is not guaranteed.
 
 ## Security and privacy
 
-Review the network and input type before use. Public blockchain data can still expose financial activity. Never include private keys or seed phrases in a lookup.
+Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

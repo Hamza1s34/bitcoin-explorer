@@ -1,21 +1,15 @@
-# Multi-Coin Wallet Generator — Overview
+# Multi-Coin Wallet Generator
 
 > Learn why each currency needs explicit network and address handling.
 
-Status: planned; no inputs accepted and no operations implemented.
+Status: development. Mode: Runs locally.
 
-## Purpose
+## Supported behavior
 
-A multi-coin interface should make the selected chain visible at every step. Similar-looking keys or addresses do not make currencies interchangeable. Additional chains are future work.
-
-## Planned workflow
-
-1. Choose the currency and network.
-2. Review the chain-specific address format.
-3. Back up locally before using the wallet.
+One new wallet for the selected coin. Mainnet only. Bitcoin uses legacy addresses here.
 
 ## Security and privacy
 
-Do not enter a seed phrase, private key or extended private key into this preview. Future secret-handling tools must run locally without sending sensitive inputs to the backend.
+Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. This development version has not received an independent security audit; do not use it with real funds.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)
