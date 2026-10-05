@@ -22,6 +22,13 @@ password on first use, builds the frontend/backend images, and starts all four
 services. PostgreSQL and Redis health checks pass before the backend starts.
 The backend connects to both dependencies before opening its HTTP listener.
 The first build downloads images and dependencies and can take several minutes.
+Backend rebuilds reuse Cargo downloads and compiled dependencies through Docker
+BuildKit cache mounts, following [Docker's cache guidance](https://docs.docker.com/build/cache/optimize/).
+Cargo validates source and dependency changes before reusing compiled output.
+These caches belong to the Docker builder and remain until pruned or evicted;
+the first build after this change, switching builders or clearing the cache can
+be slow again. The release executable is copied outside the cache mount into
+the runtime image.
 
 Open **http://localhost:8080**. All web requests use the same origin:
 
@@ -65,6 +72,17 @@ update during development. After backend, dependency or configuration edits,
 stop and rerun `./dev` to rebuild. If startup fails, inspect the service logs
 shown in the same terminal; address the error and rerun the command. If port
 8080 is busy, stop the other listener before starting this stack.
+
+To reuse already-built images and skip builds entirely:
+
+```sh
+docker compose up --no-build --abort-on-container-exit
+```
+
+This requires a successful earlier build and uses the existing backend binary,
+so backend changes will not take effect until you rebuild with `./dev`.
+Frontend HTML, CSS and native JavaScript edits still update through the mounted
+site directory. Stop all services afterward with `./dev stop`.
 
 ## Layout
 
