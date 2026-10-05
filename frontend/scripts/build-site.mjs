@@ -128,7 +128,7 @@ ${body}
     <nav class="footer-columns" aria-label="Footer navigation">
       ${footerColumn('Products', [['/products/','All products'],['/bitcoin-explorer/','Bitcoin explorer'],['/bitcoin-wallet/','Bitcoin wallet'],['/tools/','All tools']])}
       ${footerColumn('Features', [['/features/','All features'],['/features/blockchain-search/','Blockchain search'],['/features/local-wallet-creation/','Local wallet creation'],['/features/transaction-inspection/','Transaction inspection'],['/features/payment-requests/','Payment requests'],['/features/bitcoin-conversions/','Bitcoin conversions']])}
-      ${footerColumn('Resources', [['/about/','About QBitcoin'],['/security/','Security'],['/developers/','Developers & API'],['/brand-assets/','Brand assets'],['/contact/','Contact'],['/tools/btc-to-satoshi/','BTC to satoshi guide']])}
+      ${footerColumn('Resources', [['/about/','About QBitcoin'],['/security/','Security'],['/developers/','Developers & API'],['/brand-assets/','Brand assets'],['https://status.qbitcoin.live','Status'],['/contact/','Contact'],['/tools/btc-to-satoshi/','BTC to satoshi guide']])}
       ${footerColumn('Legal', [['/privacy-policy/','Privacy Policy'],['/terms/','Terms of Use']])}
     </nav>
     <div class="footer-tools" aria-label="Tool links"><h2>Tools</h2><div class="footer-tool-groups">${Object.entries(groups).map(([id,label]) => footerColumn(label,tools.filter(t=>t.group===id).map(t=>[`/tools/${t.slug}/`,t.name]).concat(id==='wallets' ? [['/tools/evm-wallet-generator/','EVM Wallet Generator']] : []))).join('')}</div></div>

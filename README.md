@@ -84,6 +84,46 @@ so backend changes will not take effect until you rebuild with `./dev`.
 Frontend HTML, CSS and native JavaScript edits still update through the mounted
 site directory. Stop all services afterward with `./dev stop`.
 
+## Production on qbitcoin.live
+
+Use Docker Engine with Compose and host Nginx. `compose.production.yaml` runs
+the Rust API, PostgreSQL and Redis with restart policies; only API port 3000
+is exposed, on loopback. Nginx serves a copy of `frontend/site` from
+`/var/www/qbitcoin.live`, with same-origin API proxying. The development
+frontend container is not used. Keep the private `.env` and database volume.
+
+```sh
+sudo docker compose -f compose.production.yaml up -d --build
+sudo install -d /var/www/qbitcoin.live /var/www/letsencrypt
+sudo cp -a frontend/site/. /var/www/qbitcoin.live/
+sudo install -m 644 nginx.bootstrap.conf /etc/nginx/sites-available/qbitcoin.live
+sudo ln -sfn /etc/nginx/sites-available/qbitcoin.live /etc/nginx/sites-enabled/qbitcoin.live
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+Cloudflare DNS: A `@` → `193.123.69.197`, CNAME `www` → `qbitcoin.live`,
+TTL Auto. Proxying is supported if Cloudflare forwards the HTTP ACME challenge
+to this host. Remove conflicting records for these names;
+do not publish an AAAA record without a verified public IPv6 address.
+Allow inbound TCP 80/443 in the hosting network firewall and host firewall.
+Once both names resolve to this host, issue the certificate (replace email):
+
+```sh
+sudo certbot certonly --webroot -w /var/www/letsencrypt -d qbitcoin.live -d www.qbitcoin.live --email YOUR_EMAIL --agree-tos --non-interactive
+sudo install -m 644 nginx.production.conf /etc/nginx/sites-available/qbitcoin.live
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot renew --dry-run
+curl -fsS https://qbitcoin.live/api/v1/ready
+```
+
+Configure a Certbot deploy hook to reload Nginx after successful renewal.
+Use Cloudflare SSL/TLS mode **Full (strict)** after the origin certificate is installed.
+Static assets use a one-hour cache because filenames are not hashed. Explorer
+queries receive `noindex, follow`. Nginx API limits use the connected peer IP;
+proxied visitors share Cloudflare edge IPs. The backend also retains its
+existing shared-proxy quota of 120/minute. Forwarded client headers are not trusted.
+For updates, rebuild the Compose service and copy the updated static site.
+
 ## Layout
 
 ```text

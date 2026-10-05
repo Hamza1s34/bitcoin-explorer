@@ -12,3 +12,7 @@ Use case: logo-brand. Asset type: QBitcoin website brand mark and favicon. Creat
 
 Only format conversion and resizing were used for the web derivatives. No
 runtime image dependency is needed. Usage guidance is on `/brand-assets/`.
+
+`/icon.svg` is a small geometric vector recreation using the Carbon palette.
+The area outside the orange mark is transparent; there is no canvas background
+or embedded bitmap. The original PNG and WebP assets remain available.
