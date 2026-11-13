@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+A QR code represents data such as a payment URI; it does not verify ownership or make a destination trustworthy. The payer must check the decoded address and amount before sending.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

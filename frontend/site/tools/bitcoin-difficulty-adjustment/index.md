@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Bitcoin periodically adjusts proof-of-work difficulty. A remaining-block count is clearer than an exact clock prediction because future block arrival times are unknown.
+
 ## Supported behavior
 
 Block-based countdown. Clock time uses the target spacing; regtest has retargeting disabled.

@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Base58Check encodes versioned data with a checksum. Different payloads may represent public addresses or private key exports; checksum validity alone does not establish that a payload is safe to share.
+
 ## Supported behavior
 
 Runs locally because Base58Check can contain private keys. This encoding is not encryption.

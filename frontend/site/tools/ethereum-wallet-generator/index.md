@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Ethereum uses a different address and transaction model. This tool derives an Ethereum mainnet address using BIP44; it does not send transactions.
+
 ## Supported behavior
 
 Ethereum mainnet, BIP44 account 0. Local backup required.
@@ -11,5 +15,15 @@ Ethereum mainnet, BIP44 account 0. Local backup required.
 ## Security and privacy
 
 Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. These key tools have not received an independent security audit; do not use it with real funds.
+
+## Wallet creation questions
+
+### How do I create an Ethereum wallet?
+
+Generate an Ethereum mainnet account locally using an English BIP39 mnemonic and BIP44 account 0. The tool returns an EIP55 address and private backup material. It does not send ETH or tokens.
+
+### Is this an ETH wallet creator or an EVM wallet generator?
+
+This tool creates Ethereum account keys. The EVM wallet page explains the account format and why network choice, balances and transaction chain IDs remain separate from creating an address.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

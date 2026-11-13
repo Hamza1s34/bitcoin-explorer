@@ -4,6 +4,10 @@
 
 Mode: Public network data.
 
+## About this tool
+
+Broadcasting submits an already signed transaction to the Bitcoin network. QBitcoin shows the mainnet transaction, outputs and a fee from fresh input lookups before explicit confirmation.
+
 ## Supported behavior
 
 Mainnet only. Review every output and the checked fee, then explicitly confirm broadcast. Up to 10 inputs and 25 outputs.

@@ -4,6 +4,10 @@
 
 Mode: Public network data.
 
+## About this tool
+
+A mempool is a node’s view of unconfirmed transactions. Different nodes can have different views, so a dashboard should identify its network, data source and last update.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

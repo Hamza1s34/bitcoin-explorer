@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Wallet Import Format encodes a private key with network and public-key representation information. WIF is an encoding, not encryption; anyone with it may control the associated funds.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

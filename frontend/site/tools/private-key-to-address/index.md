@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+One private key can correspond to different addresses depending on the public-key representation and script type. Import compatibility needs more information than an address alone.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

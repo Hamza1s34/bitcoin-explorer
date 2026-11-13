@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Bitcoin has multiple address formats, including legacy, SegWit and Taproot. The chosen format must match the intended spending policy and the receiving network.
+
 ## Supported behavior
 
 Derive a receiving address from an existing public key. To create keys, use the wallet generator.

@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+A block’s miner reward includes the subsidy and eligible transaction fees. The subsidy follows the halving schedule, while fees vary from block to block.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

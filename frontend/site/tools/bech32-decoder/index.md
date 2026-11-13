@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Bech32 and Bech32m have different checksum constants. Correct Bitcoin address handling must also validate the witness version, program length and intended network rather than only decode text.
+
 ## Supported behavior
 
 Encode or decode Bitcoin witness addresses with version, checksum and network validation.

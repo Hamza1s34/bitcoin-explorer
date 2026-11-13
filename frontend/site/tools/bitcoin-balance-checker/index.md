@@ -4,6 +4,10 @@
 
 Mode: Public network data.
 
+## About this tool
+
+An address balance is a snapshot derived from network data. It is not necessarily a whole wallet’s balance, and querying a public address can disclose interest in that address to a data provider.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

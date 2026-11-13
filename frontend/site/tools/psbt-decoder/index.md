@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+A PSBT packages transaction details and information used by signing participants. Decoding it should make the intended inputs, outputs and signing state understandable without signing or broadcasting.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

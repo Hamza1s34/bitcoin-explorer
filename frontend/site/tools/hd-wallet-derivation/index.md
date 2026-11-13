@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Hierarchical deterministic wallets organize keys in a tree. Network, account, address type and derivation path all matter when recovering the same addresses in another wallet.
+
 ## Supported behavior
 
 Derive up to 20 addresses from a parent path. Seed must contain 16–64 bytes.

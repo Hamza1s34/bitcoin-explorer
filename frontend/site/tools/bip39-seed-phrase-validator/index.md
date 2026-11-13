@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+A valid BIP39 checksum can catch some transcription mistakes. It cannot prove that a phrase is safe, privately generated, backed up correctly, or associated with a funded wallet.
+
 ## Supported behavior
 
 English BIP39 only. A valid checksum does not establish safety or ownership.

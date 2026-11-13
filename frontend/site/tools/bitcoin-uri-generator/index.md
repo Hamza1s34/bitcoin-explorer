@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+A payment URI describes a requested payment. Wallet compatibility and address network must be checked, and the payer should still review the destination and amount in their wallet.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+BIP39 describes how random entropy and a checksum become a mnemonic. This generator uses cryptographic randomness in local Rust/WASM and keeps the mnemonic on your device.
+
 ## Supported behavior
 
 English BIP39 word list. Choose 12, 15, 18, 21 or 24 words.

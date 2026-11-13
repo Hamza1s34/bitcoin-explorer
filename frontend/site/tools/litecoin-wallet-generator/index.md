@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Litecoin is a separate blockchain with its own address prefixes and network parameters. This tool uses the Litecoin BIP44 coin type and legacy mainnet address prefix.
+
 ## Supported behavior
 
 Litecoin mainnet legacy addresses, BIP44 account 0.

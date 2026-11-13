@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+A paper wallet places sensitive key material on a physical medium. Printers, compromised computers, loss and incorrect spending workflows can all undermine it; printing is not a security guarantee.
+
 ## Supported behavior
 
 Creates a local mnemonic, receiving address and WIF. Printing is manual; printers may retain secrets.

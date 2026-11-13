@@ -8,7 +8,7 @@ const escape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&l
 export function toolForm(slug) {
   const spec = toolSpecs.get(slug);
   if (!spec) throw new Error(`Missing tool contract: ${slug}`);
-  if (spec.execution === 'education') return `<section class="content-section"><h2>Safer backups</h2><p>${escape(spec.note)}</p><a class="button" href="/tools/bip39-seed-phrase-generator/">Open the secure mnemonic generator</a></section>`;
+  if (spec.execution === 'education') return `<section class="tool-panel" aria-labelledby="tool-heading"><p class="tool-note">Brain wallets are unsafe for real funds. Educational only; no keys are generated.</p><a class="button" href="/tools/bip39-seed-phrase-generator/">Open the secure mnemonic generator</a></section>`;
   const controls = spec.fields.map(([key,label,kind,value,extra]) => {
     const id = `tool-${key}`;
     const required = extra === false ? '' : ' required';
@@ -20,9 +20,9 @@ export function toolForm(slug) {
     return `<div class="tool-field"><label for="${id}">${escape(label)}</label><input id="${id}" name="${key}" type="${kind === 'secret' ? 'password' : kind === 'number' ? 'number' : 'text'}" data-kind="${kind}" value="${escape(value)}"${kind === 'number' ? ' min="0" step="1"' : ' maxlength="1024"'}${privacy}${required}></div>`;
   }).join('');
   const network = spec.execution === 'network';
-  const warning = network ? 'Public lookups are shared with blockchain providers. Check the network and review transaction details before broadcasting.' : spec.execution === 'local' ? 'Runs on your device. No wallet secrets are sent to the server. These key tools have not received an independent audit; do not use with real funds.' : 'Calculates on your device. Results that depend on future blocks or policy are estimates.';
+  const warning = network ? 'Public mainnet data is shared with blockchain providers.' : spec.execution === 'local' ? 'Wallet secrets stay on-device. Unaudited key tools; do not use with real funds.' : 'Calculates locally. Estimates are not guarantees.';
   const broadcast = slug === 'bitcoin-transaction-broadcast';
-  return `<section class="content-section tool-panel" aria-labelledby="tool-heading"><h2 id="tool-heading">Use this tool</h2><p id="tool-privacy">${warning}</p>${spec.note ? `<p class="fine-print">${escape(spec.note)}</p>` : ''}
+  return `<section class="tool-panel" aria-labelledby="tool-heading"><p id="tool-privacy" class="tool-note">${warning}${spec.note ? ` ${escape(spec.note)}` : ''}</p>
 <form id="tool-form" data-tool="${slug}" data-execution="${spec.execution}" autocomplete="off" aria-describedby="tool-privacy"><fieldset disabled>${controls}<div class="actions"><button class="button" type="submit">${broadcast ? 'Review signed transaction' : network ? 'Look up' : 'Calculate'}</button><button class="button secondary" type="reset">Clear inputs & result</button></div></fieldset></form>
 <p id="tool-status" role="status" aria-live="polite">Enable JavaScript to use this tool.</p><noscript><p>JavaScript is required. The tool description and navigation remain available.</p></noscript>
 <div id="tool-results" aria-busy="false"></div>${broadcast ? '<div id="broadcast-confirmation" hidden><label><input type="checkbox" id="broadcast-reviewed"> I reviewed the mainnet destination outputs and fee shown above.</label><button class="button" id="broadcast-send" type="button" disabled>Confirm & broadcast to mainnet</button></div>' : ''}

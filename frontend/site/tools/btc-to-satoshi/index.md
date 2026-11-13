@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Satoshis are Bitcoin’s smallest on-chain denomination. Exact conversion should use integer arithmetic or decimal-safe parsing rather than introduce floating-point rounding into money values.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

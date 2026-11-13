@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Dogecoin addresses and transactions belong to their own network. This tool uses the Dogecoin BIP44 coin type and legacy mainnet address prefix.
+
 ## Supported behavior
 
 Dogecoin mainnet legacy addresses, BIP44 account 0.

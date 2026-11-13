@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Combining merges compatible PSBT information; finalizing constructs the required final spending data where possible. Neither step should silently authorize signing or network broadcast.
+
 ## Supported behavior
 
 Combine up to 5 compatible PSBTs. Finalization requires existing signatures and supported spending policies. This does not sign or broadcast.

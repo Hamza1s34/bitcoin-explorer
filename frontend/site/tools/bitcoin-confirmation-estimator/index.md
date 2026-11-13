@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+This calculator multiplies a supplied confirmation target by the 600-second target block spacing. Block arrival times and incoming transactions vary, so an estimated window is not a guaranteed confirmation time.
+
 ## Supported behavior
 
 Expected duration at the 600-second Bitcoin target spacing. This does not predict mempool inclusion or lookup a transaction.

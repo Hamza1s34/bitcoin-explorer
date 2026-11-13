@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Bitcoin transaction fees depend on virtual size and your selected fee rate. This calculator uses the values you supply. Check the explorer for network fee estimates; neither calculation nor a network estimate guarantees inclusion in a particular block.
+
 ## Supported behavior
 
 Ceiling of vsize × fee rate. Enter a fee rate explicitly; network recommendations are available separately.

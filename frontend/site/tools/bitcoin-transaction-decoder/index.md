@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Decoding makes transaction inputs, outputs and structure readable. It does not send the transaction, establish its confirmation status, or prove that all signatures and spending conditions are valid.
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.

@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Extended keys contain key material and derivation metadata. An extended private key is a secret. An extended public key can reveal related addresses and financial activity.
+
 ## Supported behavior
 
 Standard xpub/xprv/tpub/tprv encodings. Public output still exposes wallet relationships.

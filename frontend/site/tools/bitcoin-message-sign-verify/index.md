@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+A message signature can demonstrate control under a supported signing scheme. It does not establish a person’s identity or authorize a payment; address-type and scheme compatibility must be explicit.
+
 ## Supported behavior
 
 Legacy Bitcoin signed messages for P2PKH only. This does not sign a payment or prove a person's identity.

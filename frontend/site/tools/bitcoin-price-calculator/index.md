@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Fiat conversion uses your supplied BTC price and currency code; this tool does not fetch a live price. A displayed estimate does not include every exchange spread, trading fee or market movement.
+
 ## Supported behavior
 
 Uses your supplied price with 2 decimal currency units, rounded half up. No live price feed or trading-fee adjustment.

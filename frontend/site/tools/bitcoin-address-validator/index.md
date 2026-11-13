@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Address validation checks supported encoding, checksum and network rules. A valid address does not prove ownership, transaction history, or that the intended recipient controls it.
+
 ## Supported behavior
 
 Testnet and signet share address encodings. A valid address does not prove ownership.

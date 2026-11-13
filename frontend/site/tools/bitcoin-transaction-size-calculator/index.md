@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Serialized size, weight and virtual size measure different aspects of a transaction. This calculator measures actual transaction hex rather than estimating from input types.
+
 ## Supported behavior
 
 Exact size and weight of serialized transaction hex. No guessed input-size constants.

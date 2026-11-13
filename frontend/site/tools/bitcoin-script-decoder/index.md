@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Script describes conditions that must be satisfied to spend an output. A readable opcode listing is useful for inspection, but it is not the same as complete consensus validation.
+
 ## Supported behavior
 
 Opcode inspection only; this is not consensus validation.

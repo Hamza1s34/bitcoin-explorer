@@ -4,6 +4,10 @@
 
 Mode: Public network data.
 
+## About this tool
+
+Bitcoin balances come from unspent transaction outputs. A checker needs current network information, and unconfirmed or recently spent outputs may change before the next refresh.
+
 ## Supported behavior
 
 Check one Bitcoin mainnet outpoint, including the provider's mempool view. Avoids downloading an address's entire UTXO set.

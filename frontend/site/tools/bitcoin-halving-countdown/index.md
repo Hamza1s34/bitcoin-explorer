@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+The subsidy schedule is based on block height rather than a fixed calendar date. A countdown’s time estimate changes as blocks arrive faster or slower than the long-term target.
+
 ## Supported behavior
 
 Projection from the supplied current height; future block times vary.

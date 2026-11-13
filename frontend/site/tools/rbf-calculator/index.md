@@ -4,6 +4,10 @@
 
 Mode: Runs locally.
 
+## About this tool
+
+Replace-by-fee creates a replacement transaction under applicable node policy. Fee requirements and wallet support matter; an increased fee alone does not guarantee acceptance or confirmation.
+
 ## Supported behavior
 
 Single conflict with no descendants. Relay rate is node-specific. This calculation cannot guarantee replacement acceptance.
