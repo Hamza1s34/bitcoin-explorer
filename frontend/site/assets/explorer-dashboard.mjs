@@ -92,7 +92,8 @@ export function renderDashboard(host, overview, market) {
     for (const value of [data.price_usd, data.market_cap_usd, data.circulating_supply, data.volume_24h_usd]) decimal(value);
     if (!Number.isFinite(data.change_24h_percent)) throw new ApiError(502);
     const heading = el('div', '', 'price-heading');
-    heading.append(el('strong', '$' + decimal(data.price_usd), 'btc-price'), el('span', `${data.change_24h_percent >= 0 ? '+' : ''}${data.change_24h_percent.toFixed(2)}% · 24h`, data.change_24h_percent >= 0 ? 'price-up' : 'price-down'));
+    const changeClass = data.change_24h_percent >= 0 ? 'price-up' : 'price-down';
+    heading.append(el('strong', '$' + decimal(data.price_usd), `btc-price ${changeClass}`), el('span', `${data.change_24h_percent >= 0 ? '+' : ''}${data.change_24h_percent.toFixed(2)}% · 24h`, changeClass));
     price.append(heading);
     stats.append(stat('Circulating supply', `${decimal(data.circulating_supply, 8)} BTC`, `${compact(data.circulating_supply)} BTC · ${name}`),
       stat('Market capitalization', '$' + decimal(data.market_cap_usd), '$' + compact(data.market_cap_usd) + ' USD · ' + name),
@@ -120,7 +121,7 @@ export function renderDashboard(host, overview, market) {
     if (overview.adjustment) {
       const adjustment = snapshot(overview.adjustment).data;
       const estimate = adjustment.estimated_change_percent;
-      stats.append(stat('Next difficulty adjustment', estimate === null ? 'Estimate unavailable' : `${estimate >= 0 ? '+' : ''}${estimate.toFixed(2)}% estimated`,
+      stats.append(stat('Next difficulty adjustment', estimate === null ? 'Estimate unavailable' : el('span', `${estimate >= 0 ? '+' : ''}${estimate.toFixed(2)}% estimated`, estimate >= 0 ? 'price-up' : 'price-down'),
         `At block ${number(adjustment.next_height)} · ${number(adjustment.blocks_remaining)} blocks remaining${adjustment.estimated_remaining_seconds === null ? '' : ' · ≈ ' + duration(adjustment.estimated_remaining_seconds)}`));
     } else stats.append(stat('Next difficulty adjustment', 'Unavailable', 'Epoch timing could not be loaded'));
     if (overview.mempool) {
@@ -135,7 +136,7 @@ export function renderDashboard(host, overview, market) {
     }
     const recent = el('div', '', 'recent-grid'), blockPanel = panel('Recent blocks'), txPanel = panel('Recent transactions');
     blockPanel.id = 'recent-blocks'; txPanel.id = 'recent-transactions';
-    blockPanel.append(el('p', 'Latest 10 blocks · select a height to view details above.'));
+    blockPanel.append(el('p', 'Latest 10 blocks · select a height to open block details.'));
     table(blockPanel, ['Height','Transactions','Mined (UTC)'], blocks.slice(0,10).map(value => [link(explorerUrl('block',value.data.hash), number(value.data.height)), number(value.data.transactions), time(value.data.time).slice(5,19)]));
     if (!blocks.length) blockPanel.append(el('p', 'Recent blocks unavailable. Refresh to retry.'));
     if (overview.recent_transactions) {

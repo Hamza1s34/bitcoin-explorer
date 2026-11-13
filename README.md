@@ -4,7 +4,30 @@ An initial codebase skeleton following [ARCHITECTURE.md](ARCHITECTURE.md).
 All pages use plain HTML and CSS. The explorer adds page-specific native JavaScript.
 The Rust API connects to PostgreSQL and Redis. Wallet operations and tool pages remain in development and are not ready for real funds.
 
-## Start everything with one command
+## Local frontend development without Docker
+
+Use Node 22.12 or newer in the 22.x series:
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run dev:live
+```
+
+Open **http://localhost:5173/bitcoin-explorer/**. This runs the Node/Vite
+frontend locally and proxies `/api` to the deployed Rust API at
+`https://qbitcoin.live`. It requires internet access and uses live public data;
+local backend changes are not included. Press **Ctrl+C** to stop it.
+To use a locally running Rust API instead, run `npm --prefix frontend run dev`;
+`API_PROXY_TARGET` can select another API origin.
+
+Explorer browser tests start their own temporary Node/Vite server and use API
+fixtures, so they need neither Docker nor a running API:
+
+```sh
+npm --prefix frontend run test:browser
+```
+
+## Start the full stack with Docker
 
 Install and start **Docker Desktop**, or Docker Engine with **Compose v2**.
 OpenSSL is needed only to generate the initial local password; it is included
@@ -150,8 +173,9 @@ There is no application database schema yet. Add migrations when a feature
 actually needs persistent data. Authentication and the wallet application are not implemented. The tool pages implement local key derivation/message signing and an explicitly confirmed broadcaster; see [backend/TOOLS.md](backend/TOOLS.md) for supported behavior, tests and WASM builds.
 Explorer RPC uses PublicNode with Tatum fallback. Free Blockstream Esplora supplies
 address summaries, confirmed history and recent block summaries (RPC fallback). Amounts are decimal satoshi strings.
-The dashboard has ten recent blocks and ten transactions from the latest block,
-with details opening above it. Difficulty adjustment is estimated from epoch
+The dashboard has ten recent blocks and ten transactions from the latest block.
+Search results and entity links open separate detail pages without loading the
+market or network overview. Difficulty adjustment is estimated from epoch
 block timestamps; average block time uses the available ten-block window.
 CoinMarketCap’s official keyless endpoint supplies BTC/USD, circulation, market
 cap and volume, with CoinLore as a fallback; Kraken supplies
@@ -199,12 +223,12 @@ Tool browser tests start their own static server and use local WASM and network 
 npm --prefix frontend run test:tools
 ```
 
-After starting the stack, verify the explorer browser UI with API fixtures:
+Verify the explorer browser UI with API fixtures (no running stack required):
 
 ```sh
 npm --prefix frontend run test:browser
 # Include actual provider-backed browser flows:
-EXPLORER_TEST_LIVE=1 npm --prefix frontend run test:browser
+EXPLORER_TEST_ORIGIN=http://127.0.0.1:5173 EXPLORER_TEST_LIVE=1 npm --prefix frontend run test:browser
 # Isolated Redis + real providers; requires redis-server and network access:
 cargo test --manifest-path backend/Cargo.toml --test explorer_live -- --ignored --nocapture
 ```

@@ -29,9 +29,9 @@ test('public pages are static, accessible and have unique metadata', () => {
     const isAlias = file === join(site,'tools/btc-to-satoshi/index.html');
     assert.match(html, new RegExp(`name="robots" content="${isAlias ? 'noindex' : 'index'}, follow"`));
     if (file === join(site, 'bitcoin-explorer/index.html')) {
-      assert.match(html, /<script type="module" src="\/assets\/explorer\.mjs"><\/script>/);
+      assert.match(html, /<script type="module" src="\/assets\/explorer\.mjs(?:\?v=[\d-]+)?"><\/script>/);
       assert.match(html, /<label for="explorer-query">/);
-      assert.match(html, /Never enter a seed phrase or private key/);
+      assert.match(html, /id="explorer-results" aria-busy="false" tabindex="-1"/);
       assert.doesNotMatch(html, /<iframe\b|react|main\.tsx/i);
     } else if (file === join(site,'index.html')) {
       assert.match(html, /<script type="module" src="\/assets\/explorer-search\.mjs"><\/script>/);

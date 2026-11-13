@@ -88,6 +88,7 @@ function confirmations(value) { return value < 0 ? 'Outside the active chain' : 
 /** @param {string} id @param {string} [hint] */
 function txLink(id, hint = '') { return link(explorerUrl('transaction',id,{block_hash:hint}),id); }
 
+/** @param {string} title @param {number} [rows] */
 function skeletonPanel(title, rows = 4) {
   const node = element('section', '', 'explorer-panel skeleton-panel');
   node.append(element('h2', title));
@@ -205,31 +206,29 @@ function history(value,route) {
 async function run(operation) {
   active?.abort(); const controller = new AbortController(); active = controller;
   const timer = setTimeout(() => controller.abort(new Error('timeout')),30_000);
-  output.replaceChildren(skeletonPanel('Loading results', 5)); output.setAttribute('aria-busy','true');
+  const skeleton = skeletonPanel('Loading results', 5);
+  output.replaceChildren(skeleton); output.setAttribute('aria-busy','true');
   try {
     await operation(controller.signal);
   } catch (error) {
     if (active !== controller) return;
     if (controller.signal.aborted && controller.signal.reason?.message !== 'timeout') return;
-    if (!output.children.length) panel('Unable to load data').append(element('p','Data could not be loaded. Try your search again.'));
+    skeleton.remove();
+    if (!output.children.length) panel('Unable to load data').append(element('p',error instanceof ApiError ? error.message : 'Data could not be loaded. Try your search again.'));
   } finally {
     clearTimeout(timer);
+    skeleton.remove();
     if (active === controller) output.setAttribute('aria-busy','false');
   }
 }
 
 /** @type {AbortController | undefined} */
 let dashboardController;
-/** @type {Promise<void> | undefined} */
-let dashboardJob;
-/** @param {boolean} [force] */
-function loadDashboard(force = false) {
-  if (dashboardJob && !force) return dashboardJob;
-  dashboardController?.abort();
+async function loadDashboard() {
   const controller = new AbortController(); dashboardController = controller;
   const timer = setTimeout(() => controller.abort(), 30_000);
   board.setAttribute('aria-busy','true'); dashboardSkeleton();
-  dashboardJob = (async () => {
+  try {
     const [network, market] = await Promise.allSettled([
       api('overview',controller.signal), api('market',controller.signal)
     ]);
@@ -244,14 +243,12 @@ function loadDashboard(force = false) {
       throw error;
     }
     if (network.status === 'rejected') throw network.reason;
-  })().finally(() => {
+  } finally {
     clearTimeout(timer);
     if (dashboardController === controller) board.setAttribute('aria-busy','false');
-  });
-  return dashboardJob;
+  }
 }
-/** @param {boolean} [force] */
-async function load(force = false) {
+async function load() {
   await run(async signal => {
     if (location.search) document.querySelector('meta[name="robots"]')?.setAttribute('content','noindex, follow');
     const searchQuery = readSearchQuery(location.search);
@@ -264,9 +261,7 @@ async function load(force = false) {
     query.value = route.id;
     const robots = document.querySelector('meta[name="robots"]');
     robots?.setAttribute('content',route.kind === 'overview' ? 'index, follow' : 'noindex, follow');
-    if (route.kind === 'overview') { await loadDashboard(force); return; }
-    // Dashboard failures are visible there; entity lookups remain independent.
-    void loadDashboard(force).catch(() => {});
+    if (route.kind === 'overview') { await loadDashboard(); return; }
     if (route.kind === 'block') block(await api(`blocks/${route.id}?offset=${route.offset}`,signal),route);
     else if (route.kind === 'transaction') {
       const params = new URLSearchParams({input_offset:String(route.inputOffset),output_offset:String(route.outputOffset)});
@@ -301,18 +296,5 @@ search.addEventListener('submit',event => {
     await resolveSearch(query.value,signal);
   });
 });
-document.querySelector('.explorer-workspace')?.addEventListener('click', event => {
-  if (!(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const anchor = event.target instanceof Element ? event.target.closest('a') : null;
-  if (!(anchor instanceof HTMLAnchorElement) || anchor.target || anchor.hasAttribute('download')) return;
-  const url = new URL(anchor.href);
-  if (url.origin !== location.origin || url.pathname !== location.pathname) return;
-  event.preventDefault();
-  window.history.pushState(null,'',url);
-  void load();
-  output.focus({preventScroll:true});
-  output.scrollIntoView({block:'start'});
-});
-window.addEventListener('popstate',() => { void load(); });
 window.addEventListener('pagehide',() => { active?.abort(); dashboardController?.abort(); });
 void load();
