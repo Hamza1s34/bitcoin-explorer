@@ -12,6 +12,10 @@ Serialized size, weight and virtual size measure different aspects of a transact
 
 Exact size and weight of serialized transaction hex. No guessed input-size constants.
 
+## JSON downloads
+
+Download the displayed result locally as {schema_version: 1, tool, result}. Input fields are excluded. When the result contains secrets, the JSON is unencrypted: keep it private and offline. No download happens automatically.
+
 ## Security and privacy
 
 Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.

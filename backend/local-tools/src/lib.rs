@@ -127,15 +127,7 @@ pub fn calculate(tool: &str, input: Value) -> Result<Value> {
         "bitcoin-address-generator" | "private-key-to-address" => keys::key_address(tool, input),
         "wif-converter" => keys::wif(input),
         "xpub-xprv-decoder" => keys::extended(input),
-        "brain-wallet-generator" => {
-            #[derive(Deserialize)]
-            #[serde(deny_unknown_fields)]
-            struct Empty {}
-            let _: Empty = parse(input)?;
-            Ok(
-                json!({"educational_only":true,"warning":"Human-chosen phrases are unsafe for real funds. Use a securely generated mnemonic instead.","key_generation_available":false}),
-            )
-        }
+        "brain-wallet-generator" => keys::brain_wallet(input),
         "base58check-decoder" => {
             let p: Base58 = parse(input)?;
             let value = Zeroizing::new(p.value);

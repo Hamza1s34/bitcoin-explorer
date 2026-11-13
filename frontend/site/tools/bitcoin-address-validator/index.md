@@ -12,6 +12,10 @@ Address validation checks supported encoding, checksum and network rules. A vali
 
 Testnet and signet share address encodings. A valid address does not prove ownership.
 
+## JSON downloads
+
+Download the displayed result locally as {schema_version: 1, tool, result}. Input fields are excluded. When the result contains secrets, the JSON is unencrypted: keep it private and offline. No download happens automatically.
+
 ## Security and privacy
 
 Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.

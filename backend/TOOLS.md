@@ -71,9 +71,21 @@ Supported local behavior:
 - Bitcoin BIP44/49/84/86 address derivation on mainnet, testnet, signet and regtest.
   Testnet/signet share encodings; a key or address cannot independently identify them.
 - Mainnet Ethereum BIP44/EIP55, Litecoin BIP44 legacy and Dogecoin BIP44 legacy.
-  The multi-coin generator creates one wallet for the selected coin.
+  Multi-coin generation accepts a nonempty `coins` array of up to seven distinct
+  values: `bitcoin`, `ethereum`, `solana`, `litecoin`, `dogecoin`, `tron`, `cosmos`.
+  One fresh BIP39 mnemonic with no passphrase derives all selected addresses.
+  Results contain `{network, mnemonic, wallets, secret, backup_required}`; each
+  wallet records its coin, network, address type, address and path. The legacy
+  `coin` input retains its single-wallet result shape; mixing `coin` and `coins`
+  is rejected. Multi-coin generation is mainnet-only and uses legacy Bitcoin.
+  Secp256k1 paths are `m/44'/<coin_type>'/0'/0/0` (coin types 0, 60, 2, 3, 195,
+  118). Solana uses SLIP10 Ed25519 at `m/44'/501'/0'/0'` and plain Base58 public
+  keys. Tron uses Base58Check of `0x41` plus its Keccak account hash; Cosmos uses
+  Bech32 `cosmos` with HASH160 of the compressed secp256k1 public key.
 - Private/public key address derivation, WIF conversion, standard extended-key
-  metadata and a bounded HD derivation explorer. Alternate SLIP132 encodings are
+  metadata and a bounded HD derivation explorer, with a browser CSPRNG button for
+  a 32-byte raw seed. HD result exports omit that seed; back it up separately.
+  Alternate SLIP132 encodings are
   not accepted by the xpub/xprv decoder.
 - Local payment QR codes with a four-module quiet zone; Base58Check encode/decode
   remains local because payloads can contain private keys.
@@ -82,8 +94,21 @@ Supported local behavior:
 - PSBT v0 base64/hex inspection, combining compatible PSBTs and Miniscript
   finalization/extraction of supported signed policies. This does not sign or
   broadcast. Unknown/unsafe extraction fees and incomplete signatures fail.
-- Brain-wallet education deliberately produces no key. Paper-wallet printing is
-  manual, with visible printer/backup risk warnings.
+- Brain-wallet derivation accepts `phrase`, `hash_algorithm` (`sha256` or
+  `ripemd160-sha256`) and an explicit Bitcoin `network`. It hashes 1–1024 exact
+  UTF-8 bytes without trimming/normalization. The latter algorithm hashes the raw
+  20-byte RIPEMD160 digest, not its hexadecimal text. Results expose private key
+  hex and compressed/uncompressed WIF, public keys and P2PKH addresses, with no
+  mnemonic conversion or phrase echo. A visible warning prohibits real-fund use.
+  Paper-wallet printing remains manual, with printer/backup risk warnings.
+
+Every tool result offers a user-initiated local JSON download with envelope
+`{schema_version: 1, tool, result}`. Only result fields are exported, never the
+original form inputs. Secret-bearing results are exported unencrypted with a
+visible warning. Opaque PSBT result exports also warn because unknown fields and
+preimages can contain secrets. Editing, resetting, starting another calculation,
+failed calculations and page exit invalidate the export state. Blob URLs are created only on a click and
+revoked promptly; there is no automatic persistence or network transmission.
 
 Fees use ceil(vsize × supplied rate). RBF assumes a single conflict with no
 descendants and requires a supplied node incremental rate. CPFP gives the package
@@ -129,6 +154,16 @@ Local tests use the published [BIP39 vectors](https://github.com/trezor/python-m
 [BIP32](https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki),
 [BIP84](https://github.com/bitcoin/bips/blob/master/bip-0084.mediawiki) and
 [BIP86](https://github.com/bitcoin/bips/blob/master/bip-0086.mediawiki).
+Solana key derivation uses the published [SLIP10 Ed25519 vectors](https://github.com/satoshilabs/slips/blob/master/slip-0010.md)
+and the [Solana recovery path](https://solana.com/developers/cookbook/wallets/restore-from-mnemonic).
+Tron and Cosmos address tests use the [wallet-core Tron vectors](https://github.com/trustwallet/wallet-core/blob/master/tests/chains/Tron/AddressTests.cpp)
+and [wallet-core Cosmos vectors](https://github.com/trustwallet/wallet-core/blob/master/tests/chains/Cosmos/AddressTests.cpp),
+checked against [Tron address rules](https://developers.tron.network/docs/account)
+and [Cosmos SDK public-key hashing](https://github.com/cosmos/cosmos-sdk/blob/main/crypto/keys/secp256k1/secp256k1.go).
+Ed25519 uses pinned `ed25519-dalek` 2.2.0 (BSD-3-Clause, Rust 1.81 minimum),
+with zeroization enabled and optional randomness, serialization and precomputed
+table features disabled to keep the local WASM module small. It uses the v2
+key API that fixes [RUSTSEC-2022-0093](https://rustsec.org/advisories/RUSTSEC-2022-0093.html).
 Ethereum checksum tests use the published [ERC55 vectors](https://eips.ethereum.org/EIPS/eip-55#test-cases).
 Litecoin and Dogecoin prefixes follow their respective [Litecoin Core](https://github.com/litecoin-project/litecoin/blob/master/src/chainparams.cpp) and [Dogecoin Core](https://github.com/dogecoin/dogecoin/blob/master/src/chainparams.cpp) parameters; coin types follow [SLIP44](https://github.com/satoshilabs/slips/blob/master/slip-0044.md).
 Message and PSBT tests check failures as well as successful operations. Browser

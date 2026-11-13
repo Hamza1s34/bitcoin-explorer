@@ -1,16 +1,20 @@
 # Multi-Coin Wallet Generator & Creator
 
-> Create a Bitcoin, Ethereum, Litecoin or Dogecoin mainnet wallet locally. Generate one wallet for your selected coin, with a private seed backup.
+> Create selected Bitcoin, Ethereum/EVM, Solana, Litecoin, Dogecoin, Tron and Cosmos wallets locally from one shared BIP39 mnemonic.
 
 Mode: Runs locally.
 
 ## About this tool
 
-A multi-coin interface should make the selected chain visible at every step. Similar-looking keys or addresses do not make currencies interchangeable. This tool generates one mainnet wallet for Bitcoin, Ethereum, Litecoin or Dogecoin.
+Choose one or more supported coins. A single fresh English BIP39 mnemonic, with no passphrase, derives account 0 for every selected coin. Bitcoin, Ethereum/EVM, Litecoin, Dogecoin, Tron and Cosmos use their BIP44 coin types. Solana uses hardened SLIP10 Ed25519 derivation at m/44'/501'/0'/0'. The result records each receiving address and derivation path. Similar-looking addresses do not make chains interchangeable.
 
 ## Supported behavior
 
-One new wallet for the selected coin. Mainnet only. Bitcoin uses legacy addresses here.
+Selected coins share one new English BIP39 mnemonic with no passphrase. Mainnet only; Bitcoin uses legacy addresses.
+
+## JSON downloads
+
+Download the displayed result locally as {schema_version: 1, tool, result}. Input fields are excluded. When the result contains secrets, the JSON is unencrypted: keep it private and offline. No download happens automatically.
 
 ## Security and privacy
 
@@ -20,14 +24,14 @@ Sensitive inputs and calculations stay on your device. No secrets are sent to th
 
 ### Which coins can I generate a wallet for?
 
-Bitcoin, Ethereum, Litecoin and Dogecoin mainnet. Choose one coin per run. Bitcoin uses a legacy address in this tool; use the dedicated Bitcoin generator for SegWit, Taproot and test networks.
+Select Bitcoin, Ethereum/EVM, Solana, Litecoin, Dogecoin, Tron and Cosmos mainnet. Bitcoin uses a legacy address here; use its dedicated generator for SegWit, Taproot and test networks. Cosmos uses the cosmos address prefix.
 
 ### Does the multi-coin wallet creator share one seed across all coins?
 
-No. Each run creates one new wallet for the selected coin. This tool does not derive a shared portfolio or restore several currencies from an existing seed.
+Yes. Each run generates one fresh BIP39 mnemonic with no passphrase, then derives the first account address for every selected coin. Keep the mnemonic and the recorded paths private. This tool does not restore an existing mnemonic or manage balances.
 
-### Are Solana or other chains supported?
+### Can I download my wallet results?
 
-No. The selector lists the supported coins. Similar-looking account formats do not establish support for another chain.
+Use Download result JSON after generation. The file includes the shared mnemonic and every selected address and derivation path. It is unencrypted and must be kept private and offline.
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

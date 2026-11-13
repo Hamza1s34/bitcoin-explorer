@@ -433,11 +433,189 @@ fn qr_encodes_the_validated_payment_uri_with_a_quiet_zone() {
     );
 }
 #[test]
-fn brain_wallet_is_educational_and_never_generates_a_key() {
-    let r = run("brain-wallet-generator", json!({}));
-    assert_eq!(r["key_generation_available"], false);
-    assert_eq!(r["educational_only"], true);
-    assert!(calculate("brain-wallet-generator", json!({"phrase":"password"})).is_err());
+fn brain_wallet_hashes_and_both_key_forms_match_independent_node_crypto_vectors() {
+    // Public "abc" fixture, cross-checked with Node/OpenSSL SHA256, RIPEMD160 and secp256k1.
+    for (
+        algorithm,
+        key,
+        compressed_address,
+        uncompressed_address,
+        compressed_wif,
+        uncompressed_wif,
+    ) in [
+        (
+            "sha256",
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+            "1PoQRMsXyQFSqCCRek7tt7umfRkJG9TY8x",
+            "1NEwmNSC7w9nZeASngHCd43Bc5eC2FmXpn",
+            "L3UBXym7JYcMX91ssLgZzS2MvxTxjU3VRf9S4jJWXVFdDi4NsLcm",
+            "5KEQgeL4EwjuEAyPQBoaJYVrbt5kSUsrwXPkjzAQTPiNoUxxeS8",
+        ),
+        (
+            "ripemd160-sha256",
+            "6e6a062f9d47792387aadcb7f1a0ad1a53929326f037856a5603ab5195f2b6f7",
+            "13CuLyQzNF82PmY5kuNXBNwxty5BVwLK6o",
+            "1LnpnHYivdG4UJo4LLHC6fAcrqvHwejPnJ",
+            "KzvLmJqbgDMhvcoucePbwXge3eXR7C9FeENX973yZSe6tKnLdp7h",
+            "5Jeuxodqdyir9XKLAtX3Um7GC2FbTn7rY6J7NmsX2uwAwgvTw5a",
+        ),
+    ] {
+        let result = run(
+            "brain-wallet-generator",
+            json!({"phrase":"abc","hash_algorithm":algorithm,"network":"mainnet"}),
+        );
+        assert_eq!(result["private_key_hex"], key);
+        assert_eq!(result["hash_algorithm"], algorithm);
+        assert_eq!(result["compressed"]["address"], compressed_address);
+        assert_eq!(result["uncompressed"]["address"], uncompressed_address);
+        assert_eq!(result["compressed"]["wif"], compressed_wif);
+        assert_eq!(result["uncompressed"]["wif"], uncompressed_wif);
+        for (kind, compressed, length) in [("compressed", true, 66), ("uncompressed", false, 130)] {
+            let private = PrivateKey::from_wif(result[kind]["wif"].as_str().unwrap()).unwrap();
+            assert_eq!(private.compressed, compressed);
+            assert_eq!(qbitcoin_tools_core::hex(&private.inner.secret_bytes()), key);
+            assert_eq!(
+                private.public_key(&Secp256k1::new()).to_string(),
+                result[kind]["public_key_hex"]
+            );
+            assert_eq!(
+                result[kind]["public_key_hex"].as_str().unwrap().len(),
+                length
+            );
+        }
+        assert_eq!(result["secret"], true);
+        assert!(result.get("phrase").is_none() && result.get("mnemonic").is_none());
+        assert!(
+            result["warning"]
+                .as_str()
+                .unwrap()
+                .contains("unsafe for real funds")
+        );
+    }
+}
+
+#[test]
+fn brain_wallet_keeps_exact_utf8_bytes_and_validates_inputs() {
+    for algorithm in ["sha256", "ripemd160-sha256"] {
+        let key = |phrase: &str| {
+            run(
+                "brain-wallet-generator",
+                json!({"phrase":phrase,"hash_algorithm":algorithm,"network":"testnet"}),
+            )["private_key_hex"]
+                .clone()
+        };
+        assert_ne!(key("abc"), key("abc "));
+        assert_ne!(key("abc"), key("Abc"));
+        assert_ne!(key("é"), key("e\u{301}"));
+        assert_ne!(key("abc"), key("abc\n"));
+        assert!(
+            calculate(
+                "brain-wallet-generator",
+                json!({"phrase":"a".repeat(1024),"hash_algorithm":algorithm,"network":"testnet"})
+            )
+            .is_ok()
+        );
+    }
+    for input in [
+        json!({}),
+        json!({"phrase":"","hash_algorithm":"sha256","network":"testnet"}),
+        json!({"phrase":"a".repeat(1025),"hash_algorithm":"sha256","network":"testnet"}),
+        json!({"phrase":"é".repeat(513),"hash_algorithm":"sha256","network":"testnet"}),
+        json!({"phrase":1,"hash_algorithm":"sha256","network":"testnet"}),
+        json!({"phrase":"abc","hash_algorithm":"sha512","network":"testnet"}),
+        json!({"phrase":"abc","hash_algorithm":"sha256","network":"ethereum"}),
+        json!({"phrase":"abc","hash_algorithm":"sha256","network":"testnet","unexpected":true}),
+    ] {
+        assert!(calculate("brain-wallet-generator", input).is_err());
+    }
+}
+
+#[test]
+fn brain_wallet_separates_bitcoin_networks_without_changing_the_private_key() {
+    let mut addresses = Vec::new();
+    for (name, network) in [
+        ("mainnet", Network::Bitcoin),
+        ("testnet", Network::Testnet),
+        ("signet", Network::Signet),
+        ("regtest", Network::Regtest),
+    ] {
+        let result = run(
+            "brain-wallet-generator",
+            json!({"phrase":"abc","hash_algorithm":"sha256","network":name}),
+        );
+        assert_eq!(result["network"], name);
+        assert_eq!(
+            result["private_key_hex"],
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+        for kind in ["compressed", "uncompressed"] {
+            let wif = PrivateKey::from_wif(result[kind]["wif"].as_str().unwrap()).unwrap();
+            assert_eq!(wif.network, network.into());
+            assert!(
+                Address::from_str(result[kind]["address"].as_str().unwrap())
+                    .unwrap()
+                    .require_network(network)
+                    .is_ok()
+            );
+        }
+        addresses.push(result["compressed"]["address"].clone());
+    }
+    assert_ne!(addresses[0], addresses[1]);
+    assert_eq!(addresses[1], addresses[2]);
+    assert_eq!(addresses[1], addresses[3]);
+}
+
+#[test]
+fn multi_coin_selection_rejects_ambiguous_invalid_or_incompatible_requests() {
+    for coins in [
+        json!([]),
+        json!(["bitcoin", "bitcoin"]),
+        json!(["unknown"]),
+        json!(vec!["bitcoin"; 8]),
+        json!("bitcoin"),
+    ] {
+        assert!(
+            calculate(
+                "multi-coin-wallet-generator",
+                json!({"coins":coins,"network":"mainnet","words":12,"address_type":"p2pkh"})
+            )
+            .is_err()
+        );
+    }
+    for network in ["testnet", "signet", "regtest", "invalid"] {
+        assert!(
+            calculate(
+                "multi-coin-wallet-generator",
+                json!({"coins":["bitcoin"],"network":network,"words":12,"address_type":"p2pkh"})
+            )
+            .is_err()
+        );
+    }
+    assert!(calculate("multi-coin-wallet-generator", json!({"coin":"bitcoin","coins":["bitcoin"],"network":"mainnet","words":12,"address_type":"p2pkh"})).is_err());
+    assert!(
+        calculate(
+            "multi-coin-wallet-generator",
+            json!({"coins":["solana"],"network":"mainnet","words":12,"address_type":"p2wpkh"})
+        )
+        .is_err()
+    );
+    assert!(
+        calculate(
+            "bitcoin-wallet-generator",
+            json!({"coins":["bitcoin"],"network":"mainnet","words":12,"address_type":"p2pkh"})
+        )
+        .is_err()
+    );
+    let one = run(
+        "multi-coin-wallet-generator",
+        json!({"coins":["solana"],"network":"mainnet","words":24,"address_type":"p2pkh"}),
+    );
+    assert_eq!(one["wallets"].as_array().unwrap().len(), 1);
+    assert_eq!(one["wallets"][0]["coin"], "solana");
+    assert_eq!(
+        one["mnemonic"].as_str().unwrap().split_whitespace().count(),
+        24
+    );
 }
 #[test]
 fn every_local_tool_has_an_explicit_dispatch_and_rejects_unrecognized_fields() {

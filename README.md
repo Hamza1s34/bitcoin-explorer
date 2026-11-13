@@ -308,8 +308,13 @@ Submitting a query opens `/bitcoin-explorer/?q=...`, which resolves the identifi
 and opens its details without fetching an unused overview. Every tool is listed
 on the homepage and linked in the grouped shared footer. The wallet guide links
 to local generators and shows no sample balances. Local multi-coin generation
-supports Bitcoin, Ethereum, Litecoin and Dogecoin within each tool’s documented
-limits. The EVM page reuses the Ethereum mainnet generator; it does not add
+supports selecting Bitcoin, Ethereum/EVM, Solana, Litecoin, Dogecoin, Tron and
+Cosmos mainnet addresses from one new shared BIP39 mnemonic. Brain wallets offer
+SHA256 and SHA256(RIPEMD160) and compressed/uncompressed Bitcoin key
+information locally, with a warning against real-fund use. HD derivation can
+generate a random 32-byte seed on-device. Tool results can be downloaded locally
+as JSON; secret-bearing exports are unencrypted and show a backup warning.
+The EVM page reuses the Ethereum mainnet generator; it does not add
 other-chain balances or transaction signing. Key tools remain unaudited and must
 not be used with real funds. Explorer requests go through the same-origin Rust
 API; the browser never contacts upstream providers directly.

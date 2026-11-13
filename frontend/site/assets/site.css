@@ -77,6 +77,11 @@ details{border-bottom:1px solid var(--border);padding:18px 0}summary{cursor:poin
 .tool-field :focus-visible { outline:2px solid #f7931a; outline-offset:2px; }
 .tool-check { display:flex; align-items:center; gap:.6rem; }
 .tool-check input { width:auto; }
+.tool-panel fieldset.tool-coins { margin:1rem 0; }
+.tool-coins legend { margin-bottom:.6rem; }
+.tool-choice-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:.75rem; }
+.tool-choice { display:flex; align-items:center; gap:.6rem; }
+.tool-choice input { width:auto; }
 .tool-result { display:grid; gap:.4rem; margin:1rem 0; }
 .tool-result dt { color:#8b949e; font-size:.85rem; }
 .tool-result dd { margin:0 0 .6rem; overflow-wrap:anywhere; white-space:pre-wrap; }

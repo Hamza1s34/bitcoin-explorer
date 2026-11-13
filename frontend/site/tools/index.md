@@ -2,7 +2,7 @@
 
 > Browse crypto tools for local Bitcoin and multi-coin wallet creation, transaction inspection, fee calculations, public addresses, network data and encoding.
 
-40 core tools: local Rust/WASM calculations, local wallet utilities and public mainnet lookup APIs. Multi-coin generation supports Bitcoin, Ethereum, Litecoin and Dogecoin with the documented network limits. Brain wallets are educational only and unsafe for real funds. [EVM wallet generator](https://qbitcoin.live/tools/evm-wallet-generator/index.md) reuses Ethereum account creation and explains network boundaries.
+40 core tools: local Rust/WASM calculations, local wallet utilities and public mainnet lookup APIs. Multi-coin generation supports selected Bitcoin, Ethereum/EVM, Solana, Litecoin, Dogecoin, Tron and Cosmos mainnet addresses from one shared mnemonic. Brain-wallet key generation runs locally and is unsafe for real funds. Results can be downloaded as unencrypted JSON. [EVM wallet generator](https://qbitcoin.live/tools/evm-wallet-generator/index.md) reuses Ethereum account creation and explains network boundaries.
 
 ## Wallets & keys
 
@@ -10,16 +10,16 @@
 - [Ethereum Wallet Generator & Creator](https://qbitcoin.live/tools/ethereum-wallet-generator/index.md): Create an Ethereum wallet locally with a BIP39 seed phrase and EIP55 address. Keys stay on your device; Ethereum mainnet account derivation.
 - [Litecoin Wallet Generator](https://qbitcoin.live/tools/litecoin-wallet-generator/index.md): Generate a Litecoin mainnet mnemonic and legacy address locally.
 - [Dogecoin Wallet Generator](https://qbitcoin.live/tools/dogecoin-wallet-generator/index.md): Generate a Dogecoin mainnet mnemonic and legacy address locally.
-- [Multi-Coin Wallet Generator & Creator](https://qbitcoin.live/tools/multi-coin-wallet-generator/index.md): Create a Bitcoin, Ethereum, Litecoin or Dogecoin mainnet wallet locally. Generate one wallet for your selected coin, with a private seed backup.
+- [Multi-Coin Wallet Generator & Creator](https://qbitcoin.live/tools/multi-coin-wallet-generator/index.md): Create selected Bitcoin, Ethereum/EVM, Solana, Litecoin, Dogecoin, Tron and Cosmos wallets locally from one shared BIP39 mnemonic.
 - [BIP39 Seed Phrase Generator](https://qbitcoin.live/tools/bip39-seed-phrase-generator/index.md): Generate an English BIP39 mnemonic using cryptographic randomness locally.
 - [BIP39 Seed Phrase Validator](https://qbitcoin.live/tools/bip39-seed-phrase-validator/index.md): Understand mnemonic word-list and checksum validation.
 - [Mnemonic to Seed Converter](https://qbitcoin.live/tools/mnemonic-to-seed/index.md): Learn the distinction between a mnemonic phrase and its derived seed.
-- [HD Wallet Derivation Explorer](https://qbitcoin.live/tools/hd-wallet-derivation/index.md): Derive a bounded set of Bitcoin addresses locally from a seed and path.
+- [HD Wallet Derivation Explorer](https://qbitcoin.live/tools/hd-wallet-derivation/index.md): Generate a random seed or derive up to 20 Bitcoin addresses locally from a seed and path.
 - [Private Key to Bitcoin Address](https://qbitcoin.live/tools/private-key-to-address/index.md): Understand the relationship between a private key and Bitcoin addresses.
 - [WIF Converter](https://qbitcoin.live/tools/wif-converter/index.md): An overview of Bitcoin private-key export encoding.
 - [XPUB / XPRV Decoder](https://qbitcoin.live/tools/xpub-xprv-decoder/index.md): Understand extended-key metadata and the risks of sharing it.
 - [Bitcoin Paper Wallet Generator](https://qbitcoin.live/tools/bitcoin-paper-wallet-generator/index.md): Learn the limitations of printing a Bitcoin key backup.
-- [Brain Wallets: Security & Risks](https://qbitcoin.live/tools/brain-wallet-generator/index.md): Why memorable phrases are unsafe for protecting real Bitcoin funds.
+- [Brain Wallet Generator](https://qbitcoin.live/tools/brain-wallet-generator/index.md): Derive Bitcoin keys locally using SHA256 or SHA256(RIPEMD160), with compressed and uncompressed public keys, WIF and addresses.
 
 ## Transactions & fees
 

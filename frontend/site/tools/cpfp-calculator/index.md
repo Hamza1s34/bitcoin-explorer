@@ -12,6 +12,10 @@ Child-pays-for-parent uses a child spending an available parent output. The comb
 
 Single parent and child. Apply the child's standalone relay floor separately; package acceptance is not guaranteed.
 
+## JSON downloads
+
+Download the displayed result locally as {schema_version: 1, tool, result}. Input fields are excluded. When the result contains secrets, the JSON is unencrypted: keep it private and offline. No download happens automatically.
+
 ## Security and privacy
 
 Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.

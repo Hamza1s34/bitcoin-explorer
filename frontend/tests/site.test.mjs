@@ -39,12 +39,12 @@ test('public pages are static, accessible and have unique metadata', () => {
       assert.match(html, /method="get" action="\/bitcoin-explorer\/"/);
       assert.doesNotMatch(html, /Sample data|search-preview|<iframe\b/i);
     } else if (isToolOverview && !file.includes('/brain-wallet-generator/')) {
-      assert.match(html, /<script type="module" src="\/assets\/tools\.mjs"><\/script>/);
+      assert.match(html, /<script type="module" src="\/assets\/tools\.mjs(?:\?v=[\d-]+)?"><\/script>/);
       assert.match(html, /<form id="tool-form"/);
       assert.match(html, /<fieldset disabled>/);
       assert.doesNotMatch(html, /<iframe\b|react|main\.tsx/i);
     } else if (isToolOverview && html.includes('id="tool-form"')) {
-      assert.match(html, /<script type="module" src="\/assets\/tools\.mjs"><\/script>/);
+      assert.match(html, /<script type="module" src="\/assets\/tools\.mjs(?:\?v=[\d-]+)?"><\/script>/);
       assert.match(html, /<fieldset disabled>/);
       assert.doesNotMatch(html, /<iframe\b|react|main\.tsx/i);
     } else assert.doesNotMatch(html, /<script(?! type="application\/ld\+json")|<iframe\b|<input\b/i);

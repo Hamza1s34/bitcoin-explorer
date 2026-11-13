@@ -1,16 +1,20 @@
 # HD Wallet Derivation Explorer
 
-> Derive a bounded set of Bitcoin addresses locally from a seed and path.
+> Generate a random seed or derive up to 20 Bitcoin addresses locally from a seed and path.
 
 Mode: Runs locally.
 
 ## About this tool
 
-Hierarchical deterministic wallets organize keys in a tree. Network, account, address type and derivation path all matter when recovering the same addresses in another wallet.
+Hierarchical deterministic wallets organize keys in a tree. Generate random seed creates 32 bytes locally with browser cryptographic randomness, or supply a 16–64 byte hexadecimal seed. Network, account, address type and derivation path all matter for recovery. The result JSON contains public addresses and an xpub; it excludes the input seed, which must be backed up separately. A raw seed is different from a BIP39 mnemonic.
 
 ## Supported behavior
 
 Derive up to 20 addresses from a parent path. Seed must contain 16–64 bytes.
+
+## JSON downloads
+
+Download the displayed result locally as {schema_version: 1, tool, result}. Input fields are excluded. When the result contains secrets, the JSON is unencrypted: keep it private and offline. No download happens automatically.
 
 ## Security and privacy
 
