@@ -8,14 +8,12 @@ import { api, ApiError, btc, explorerUrl, number, readRoute, readSearchQuery, se
 
 const dashboard = document.querySelector('#explorer-dashboard');
 const results = document.querySelector('#explorer-results');
-const status = document.querySelector('#explorer-status');
 const form = document.querySelector('#explorer-search');
 const input = document.querySelector('#explorer-query');
-const refresh = document.querySelector('#explorer-refresh');
-if (!(dashboard instanceof HTMLElement) || !(results instanceof HTMLElement) || !(status instanceof HTMLElement) || !(form instanceof HTMLFormElement)
-  || !(input instanceof HTMLInputElement) || !(refresh instanceof HTMLButtonElement)) throw new Error('Missing explorer markup');
+if (!(dashboard instanceof HTMLElement) || !(results instanceof HTMLElement) || !(form instanceof HTMLFormElement)
+  || !(input instanceof HTMLInputElement)) throw new Error('Missing explorer markup');
 const board = dashboard;
-const output = results, message = status, search = form, query = input, reload = refresh;
+const output = results, search = form, query = input;
 /** @type {AbortController | undefined} */
 let active;
 
@@ -89,6 +87,28 @@ function pages(node, links) {
 function confirmations(value) { return value < 0 ? 'Outside the active chain' : value === 0 ? 'Unconfirmed' : `${number(value)} confirmations`; }
 /** @param {string} id @param {string} [hint] */
 function txLink(id, hint = '') { return link(explorerUrl('transaction',id,{block_hash:hint}),id); }
+
+function skeletonPanel(title, rows = 4) {
+  const node = element('section', '', 'explorer-panel skeleton-panel');
+  node.append(element('h2', title));
+  for (let i = 0; i < rows; i++) {
+    const line = element('div', '', 'skeleton-line');
+    line.append(element('i'), element('i'));
+    node.append(line);
+  }
+  return node;
+}
+function dashboardSkeleton() {
+  const top = element('div', '', 'dashboard-top skeleton-dashboard');
+  const price = skeletonPanel('Bitcoin price', 5); price.classList.add('price-panel');
+  const side = element('div', '', 'dashboard-side');
+  side.append(skeletonPanel(' ', 2), skeletonPanel(' ', 2)); top.append(price, side);
+  const stats = element('div', '', 'network-stats');
+  for (let i = 0; i < 6; i++) stats.append(skeletonPanel(' ', 2));
+  const recent = element('div', '', 'recent-grid');
+  recent.append(skeletonPanel('Recent blocks', 5), skeletonPanel('Recent transactions', 5));
+  board.replaceChildren(top, stats, recent);
+}
 
 /** @param {BlockSnapshot} value @param {Route} route */
 function block(value, route) {
@@ -185,18 +205,16 @@ function history(value,route) {
 async function run(operation) {
   active?.abort(); const controller = new AbortController(); active = controller;
   const timer = setTimeout(() => controller.abort(new Error('timeout')),30_000);
-  output.replaceChildren(); message.textContent = 'Loading mainnet data…'; output.setAttribute('aria-busy','true'); reload.disabled = true;
+  output.replaceChildren(skeletonPanel('Loading results', 5)); output.setAttribute('aria-busy','true');
   try {
     await operation(controller.signal);
-    if (!controller.signal.aborted) message.textContent = 'Snapshot loaded. Refresh for updated data.';
   } catch (error) {
     if (active !== controller) return;
     if (controller.signal.aborted && controller.signal.reason?.message !== 'timeout') return;
-    message.textContent = error instanceof ApiError ? error.message : 'Data could not be loaded. Please try again.';
-    if (!output.children.length) panel('Unable to load data').append(element('p','Use Refresh to retry, or search for another public identifier.'));
+    if (!output.children.length) panel('Unable to load data').append(element('p','Data could not be loaded. Try your search again.'));
   } finally {
     clearTimeout(timer);
-    if (active === controller) { output.setAttribute('aria-busy','false'); reload.disabled = false; }
+    if (active === controller) output.setAttribute('aria-busy','false');
   }
 }
 
@@ -210,7 +228,7 @@ function loadDashboard(force = false) {
   dashboardController?.abort();
   const controller = new AbortController(); dashboardController = controller;
   const timer = setTimeout(() => controller.abort(), 30_000);
-  board.setAttribute('aria-busy','true');
+  board.setAttribute('aria-busy','true'); dashboardSkeleton();
   dashboardJob = (async () => {
     const [network, market] = await Promise.allSettled([
       api('overview',controller.signal), api('market',controller.signal)
@@ -283,7 +301,6 @@ search.addEventListener('submit',event => {
     await resolveSearch(query.value,signal);
   });
 });
-reload.addEventListener('click',() => { void load(true); });
 document.querySelector('.explorer-workspace')?.addEventListener('click', event => {
   if (!(event instanceof MouseEvent) || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
   const anchor = event.target instanceof Element ? event.target.closest('a') : null;

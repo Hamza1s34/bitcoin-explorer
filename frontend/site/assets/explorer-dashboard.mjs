@@ -151,11 +151,10 @@ export function renderDashboard(host, overview, market) {
     blockPanel.append(el('p', `${[...new Set(blocks.map(value => value.source))].join(', ')} · Updated ${time(chain.updated_at)}`, 'explorer-source'));
     recent.append(blockPanel, txPanel);
     top.append(price, side); host.replaceChildren(top, stats, recent);
-    host.append(el('p', `Mainnet · ${chain.source} · Updated ${time(chain.updated_at)} · Refresh for current data`, 'explorer-source'));
-    if (overview.warnings.length) host.append(el('p', 'Some network data is unavailable. Available snapshots are shown; Refresh to retry.', 'dashboard-warning'));
+    if (overview.warnings.length) host.append(el('p', 'Some network data is unavailable. Available snapshots are shown.', 'dashboard-warning'));
   } else {
     side.append(stat('Block height','Unavailable','Network snapshot unavailable'), stat('Average block time','Unavailable','Network snapshot unavailable'));
     top.append(price, side); host.replaceChildren(top, stats);
-    host.append(el('p', 'Network data could not be loaded. Use Refresh to retry.', 'dashboard-warning'));
+    host.append(el('p', 'Network data could not be loaded. Reload the page to try again.', 'dashboard-warning'));
   }
 }

@@ -123,8 +123,19 @@ main section[id]{scroll-margin-top:24px}
 .dashboard-workspace #explorer-results{min-height:0;margin-bottom:20px;scroll-margin-top:20px}
 .dashboard-workspace #explorer-results:empty{margin-bottom:0}
 #explorer-dashboard{display:grid;gap:16px}
-#explorer-dashboard[aria-busy=true]:empty{min-height:340px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
-#explorer-dashboard[aria-busy=true]::before{content:'Loading Bitcoin dashboard…';padding:24px;color:var(--muted);font-size:13px}
+#explorer-dashboard[aria-busy=true]:empty{min-height:600px;background:linear-gradient(var(--surface),var(--surface)) 0 0/100% 250px no-repeat,linear-gradient(var(--surface),var(--surface)) 0 266px/100% 150px no-repeat,linear-gradient(var(--surface),var(--surface)) 0 432px/100% 150px no-repeat;border-radius:8px;opacity:.75;animation:skeleton-pulse 1.2s ease-in-out infinite alternate}
+#explorer-results[aria-busy=true]{min-height:180px;background:linear-gradient(var(--surface),var(--surface)) 0 0/100% 180px no-repeat;border-radius:8px;opacity:.75;animation:skeleton-pulse 1.2s ease-in-out infinite alternate}
+@keyframes skeleton-pulse{to{opacity:.4}}
+.explorer-search .fine-print,.explorer-toolbar,#explorer-status{display:none!important}
+#explorer-dashboard[aria-busy=true]:empty{background:none;border:0;opacity:1;animation:none}
+#explorer-results[aria-busy=true]{background:none;opacity:1;animation:none}
+.skeleton-panel{overflow:hidden}
+.skeleton-line{display:flex;justify-content:space-between;gap:24px;padding:12px 0;border-bottom:1px solid var(--border)}
+.skeleton-line i{display:block;height:12px;border-radius:4px;background:var(--border);opacity:.65;animation:skeleton-pulse 1s ease-in-out infinite alternate}
+.skeleton-line i:first-child{width:38%}.skeleton-line i:last-child{width:28%}
+.skeleton-panel h2{width:40%;height:18px;border-radius:4px;background:var(--border);opacity:.65;color:transparent;animation:skeleton-pulse 1s ease-in-out infinite alternate}
+.skeleton-dashboard .network-stats .explorer-panel{min-height:110px;padding:14px}
+.skeleton-dashboard .network-stats .skeleton-line{border:0;padding:5px 0}
 .dashboard-top{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:16px}
 .price-panel{background:linear-gradient(125deg,#19150f,var(--surface) 50%);padding:24px 28px}
 .price-panel h2{font-size:14px;color:var(--muted);font-weight:500;display:flex;align-items:center;gap:12px;letter-spacing:0;margin-bottom:10px}
