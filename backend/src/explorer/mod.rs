@@ -1,5 +1,6 @@
 //! Mainnet explorer service, bounded public data caches and API routes.
 
+mod aml;
 mod market;
 pub mod models;
 
@@ -13,7 +14,7 @@ use axum::{
     http::{HeaderValue, StatusCode},
     middleware::{self, Next},
     response::{IntoResponse, Response},
-    routing::get,
+    routing::{get, post},
 };
 use models::*;
 use redis::aio::ConnectionManager;
@@ -408,6 +409,48 @@ impl Explorer {
         .await
     }
 
+    pub async fn transaction_flow(
+        &self,
+        id: &str,
+        input_offset: usize,
+        output_offset: usize,
+    ) -> Result<Snapshot<TransactionFlow>, Error> {
+        if !input_offset.is_multiple_of(25)
+            || !output_offset.is_multiple_of(25)
+            || input_offset > 100_000
+            || output_offset > 100_000
+        {
+            return Err(Error::InvalidInput);
+        }
+        let txid = protocol::hash(id).ok_or(Error::InvalidInput)?;
+        // One indexed request supplies all prevouts; expanding a row never needs N+1 RPC calls.
+        let full: Snapshot<TransactionFlow> = self
+            .cached(format!("tx-flow:{txid}"), 15, async {
+                let raw: IndexedTransaction = self
+                    .providers
+                    .indexed(&format!("tx/{txid}"), |value: &IndexedTransaction| {
+                        value.flow(&txid).is_ok()
+                    })
+                    .await?;
+                Ok(Snapshot::new(Source::Blockstream, raw.flow(&txid)?))
+            })
+            .await?;
+        let (inputs, next_input_offset) = page_slice(&full.data.inputs, input_offset)?;
+        let (outputs, next_output_offset) = page_slice(&full.data.outputs, output_offset)?;
+        Ok(Snapshot {
+            data: TransactionFlow {
+                inputs,
+                outputs,
+                input_offset,
+                output_offset,
+                next_input_offset,
+                next_output_offset,
+                ..full.data
+            },
+            ..full
+        })
+    }
+
     pub async fn address_history(
         &self,
         id: &str,
@@ -612,12 +655,28 @@ pub fn router() -> Router<AppState> {
             ),
         )
         .route(
+            "/api/v1/explorer/transactions/{id}/flow",
+            get(
+                |State(state): State<AppState>, Path(id): Path<String>, params: ParsedQuery<TransactionQuery>| async move {
+                    let params = query(params)?;
+                    if params.block_hash.is_some() { return Err(Error::InvalidInput); }
+                    deadline(state.explorer.transaction_flow(&id, params.input_offset, params.output_offset)).await
+                },
+            ),
+        )
+        .route(
             "/api/v1/explorer/addresses/{id}",
             get(
                 |State(state): State<AppState>, Path(id): Path<String>| async move {
                     deadline(state.explorer.address(&id)).await
                 },
             ),
+        )
+        .route(
+            "/api/v1/explorer/addresses/{id}/aml",
+            post(|State(state): State<AppState>, Path(id): Path<String>| async move {
+                deadline(state.explorer.address_aml(&id)).await
+            }),
         )
         .route(
             "/api/v1/explorer/addresses/{id}/transactions",

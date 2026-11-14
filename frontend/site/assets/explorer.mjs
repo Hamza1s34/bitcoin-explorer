@@ -1,10 +1,9 @@
 import { renderDashboard } from './explorer-dashboard.mjs';
+import { addressSkeleton, renderAddress, renderAddressHistory } from './explorer-address.mjs';
 import { api, ApiError, btc, explorerUrl, number, readRoute, readSearchQuery, searchInput, snapshot, time } from './explorer-core.mjs';
 /** @typedef {import('./explorer-types.js').Route} Route */
 /** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').Block>} BlockSnapshot */
 /** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').Transaction>} TransactionSnapshot */
-/** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').Address>} AddressSnapshot */
-/** @typedef {import('./explorer-types.js').Snapshot<import('./explorer-types.js').AddressHistory>} HistorySnapshot */
 
 const dashboard = document.querySelector('#explorer-dashboard');
 const results = document.querySelector('#explorer-results');
@@ -178,46 +177,24 @@ function transaction(value, route) {
   navigation(outputs,'output',data.output_offset,data.next_output_offset);
 }
 
-/** @param {AddressSnapshot} value */
-function address(value) {
-  snapshot(value); const data = value.data;
-  const node = panel('Public address');
-  details(node,[['Address',data.address],['Type',data.address_type],['Confirmed balance',btc(data.confirmed_balance_sat)],
-    ['Pending change',btc(data.unconfirmed_delta_sat,true)],['Total received',btc(data.total_received_sat)],['Total sent',btc(data.total_sent_sat)],
-    ['Confirmed transactions',number(data.confirmed_transactions)],['Pending transactions',number(data.unconfirmed_transactions)],['Confirmed unspent outputs',number(data.confirmed_utxos)]]);
-  node.append(element('p','An address is not an entire wallet. Pending change can be negative and may change before confirmation.'));
-  source(value,node);
-}
-/** @param {HistorySnapshot} value @param {Route} route */
-function history(value,route) {
-  snapshot(value); const data = value.data;
-  const node = panel('Confirmed address history');
-  node.append(element('p','25 transactions per page. Value change is net received minus spent for this address. Pending transactions are counted in the summary above.'));
-  table(node,['Transaction ID','Block','Value change'],data.transactions.map(item =>
-    [txLink(item.txid,item.block_hash),link(explorerUrl('block',item.block_hash),number(item.block_height)),btc(item.value_change_sat,true)]));
-  source(value,node);
-  /** @type {[string,string][]} */ const navigation = [];
-  if (route.after) navigation.push([explorerUrl('address',route.id),'Newest transactions']);
-  if (data.next_cursor && data.next_cursor !== route.after) navigation.push([explorerUrl('address',route.id,{after:data.next_cursor}),'Older transactions']);
-  pages(node,navigation);
-}
-
-/** @param {(signal:AbortSignal) => Promise<void>} operation */
-async function run(operation) {
+/** @param {(signal:AbortSignal) => Promise<void>} operation @param {boolean} [addressLoading] */
+async function run(operation, addressLoading = false) {
   active?.abort(); const controller = new AbortController(); active = controller;
   const timer = setTimeout(() => controller.abort(new Error('timeout')),30_000);
-  const skeleton = skeletonPanel('Loading results', 5);
-  output.replaceChildren(skeleton); output.setAttribute('aria-busy','true');
+  output.replaceChildren();
+  const skeletons = addressLoading ? addressSkeleton(output) : [skeletonPanel('Loading results', 5)];
+  if (!addressLoading) output.append(...skeletons);
+  output.setAttribute('aria-busy','true');
   try {
     await operation(controller.signal);
   } catch (error) {
     if (active !== controller) return;
     if (controller.signal.aborted && controller.signal.reason?.message !== 'timeout') return;
-    skeleton.remove();
+    skeletons.forEach(node => node.remove());
     if (!output.children.length) panel('Unable to load data').append(element('p',error instanceof ApiError ? error.message : 'Data could not be loaded. Try your search again.'));
   } finally {
     clearTimeout(timer);
-    skeleton.remove();
+    skeletons.forEach(node => node.remove());
     if (active === controller) output.setAttribute('aria-busy','false');
   }
 }
@@ -269,16 +246,23 @@ async function load() {
       transaction(await api(`transactions/${route.id}?${params}`,signal),route);
     } else {
       const id = encodeURIComponent(route.id);
-      address(await api(`addresses/${id}`,signal));
+      const summary = await api(`addresses/${id}`,signal);
+      if (signal.aborted) return;
+      output.querySelectorAll('.address-profile.address-skeleton, .address-summary.address-skeleton').forEach(node => node.remove());
+      // Insert the loaded cards before the history placeholders.
+      const cards = document.createElement('div'); renderAddress(summary, cards, signal);
+      output.prepend(...cards.children);
       // Retain a successful balance summary when the separate history lookup fails.
-      try { history(await api(`addresses/${id}/transactions${route.after ? `?after=${route.after}` : ''}`,signal),route); }
+      try {
+        renderAddressHistory(await api(`addresses/${id}/transactions${route.after ? `?after=${route.after}` : ''}`,signal),route,output,signal);
+      }
       catch (error) {
         if (signal.aborted) throw error;
         panel('History unavailable').append(element('p','The address summary loaded, but history could not be retrieved. Refresh to retry.'));
         throw error;
       }
     }
-  });
+  }, new URLSearchParams(location.search).has('address'));
 }
 /** @param {string} value @param {AbortSignal} signal @param {boolean} [replace] */
 async function resolveSearch(value,signal,replace=false) {

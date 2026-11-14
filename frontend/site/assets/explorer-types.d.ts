@@ -41,6 +41,23 @@ export interface AddressHistory {
     block_time: number; fee_sat: string; vsize: number; value_change_sat: string }[];
   next_cursor: string | null;
 }
+export interface TransactionFlow {
+  txid: string;
+  inputs: {address: string | null; txid: string | null; index: number; value_sat: string | null; coinbase: boolean; note?: string}[];
+  outputs: {address: string | null; txid: string | null; index: number; value_sat: string | null; coinbase: boolean; note?: string}[];
+  input_count: number; output_count: number; input_offset: number; output_offset: number;
+  next_input_offset: number | null; next_output_offset: number | null;
+}
+export interface AmlReport {
+  address: string; network: 'mainnet'; source: 'publicaml'; updated_at: number; found: boolean;
+  score: number | null; level: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL' | null; label: string | null;
+  direct_exposure: number | null; indirect_exposure: number | null;
+  attributions: {axis: string; category: string}[];
+  source_of_funds_risk: string | null; source_of_funds_complete: boolean | null;
+  fund_sources: {label: string | null; category: string | null; percentage: number}[];
+  risk_sources: {category: string | null; source: string | null; score: number; hops: number}[];
+  counterparties: {id: string; label: string | null; category: string | null; transactions: number}[];
+}
 export interface Route {
   kind: 'overview' | 'block' | 'transaction' | 'address'; id: string;
   offset: number; inputOffset: number; outputOffset: number; blockHash: string; after: string;

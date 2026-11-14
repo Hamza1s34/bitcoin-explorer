@@ -34,14 +34,22 @@ const market = {quote:marketSnap('coinmarketcap',{price_usd:'85328.85',market_ca
 const block = snap({header:{hash,height:100,confirmations:4,time:1700000000,difficulty:123,merkleroot:hash,previousblockhash:txid,nextblockhash:null},
   size:500,weight:2000,transaction_count:50,txids:Array.from({length:25},(_,i)=>i.toString(16).padStart(64,'0')),offset:0,next_offset:25});
 const transaction = snap({txid,block_hash:hash,confirmations:4,block_time:1700000000,size:100,vsize:100,weight:400,coinbase:false,signals_rbf:true,total_output_sat:'9007199254740993',
-  inputs:[{txid:hash,vout:1,sequence:4294967293}],outputs:[{index:0,address,kind:'p2pkh',value_sat:'1'},
+  inputs:[{txid:hash,vout:1,sequence:4294967293},{txid:hash,vout:0,sequence:4294967293}],outputs:[{index:0,address,kind:'p2pkh',value_sat:'1'},
     {index:1,address:null,kind:'op_return',value_sat:'0',op_return:{script_hex:'6a0548656c6c6f',script_bytes:7,data_hex:'48656c6c6f',data_bytes:5,push_count:1,text:'Hello Bitcoin 🟠 سلام',truncated:false,decode_error:null}},
     {index:2,address:null,kind:'op_return',value_sat:'0',op_return:{script_hex:'6a02fffe',script_bytes:4,data_hex:'fffe',data_bytes:2,push_count:1,text:null,truncated:false,decode_error:null}}],
   input_count:26,output_count:26,input_offset:0,output_offset:0,next_input_offset:25,next_output_offset:25});
-const summary = {...snap({address,address_type:'p2pkh',confirmed_balance_sat:'123456789',unconfirmed_delta_sat:'-1',total_received_sat:'9007199254740993',total_sent_sat:'0',confirmed_transactions:26,unconfirmed_transactions:1,confirmed_utxos:1}),source:'blockstream'};
-const history = {...snap({address,transactions:[{txid,block_hash:hash,block_height:100,block_time:1700000000,fee_sat:'100',vsize:100,value_change_sat:'-1'}],next_cursor:txid}),source:'blockstream'};
-let ws, failure = 0, historyFailure = false, badText = false, marketFailure = false, chartFailure = false, coinloreFallback = false;
-const runtimeErrors = [], requests = [];
+const summary = {...snap({address,address_type:'p2pkh',confirmed_balance_sat:'123456789',unconfirmed_delta_sat:'-1',total_received_sat:'9007199254740993',total_sent_sat:'0',confirmed_transactions:31,unconfirmed_transactions:1,confirmed_utxos:1}),source:'blockstream'};
+const historyItems = Array.from({length:31}, (_,i) => ({txid:i ? i.toString(16).padStart(64,'0') : txid,block_hash:hash,block_height:100,block_time:1700000000-i*600,fee_sat:'100',vsize:100,value_change_sat:i===0?'-1':i===2?'0':'100000000'}));
+const otherAddress = '1BoatSLRHtKNngkdXEeobR76b53LETtpyT';
+const flow = {...snap({txid,input_count:26,output_count:26,input_offset:0,output_offset:0,next_input_offset:25,next_output_offset:25,
+  inputs:Array.from({length:26},(_,i)=>({txid:hash,index:i,address,value_sat:'1000',coinbase:false})),
+  outputs:Array.from({length:26},(_,i)=>({txid:null,index:i,address:i===0?otherAddress:address,value_sat:'500',coinbase:false}))}),source:'blockstream'};
+const aml = {address,network:'mainnet',source:'publicaml',updated_at:1700000000,found:true,score:80,level:'HIGH',label:'Example entity',
+  direct_exposure:0,indirect_exposure:80,attributions:[{axis:'business',category:'mixer'}],source_of_funds_risk:'low',source_of_funds_complete:false,
+  fund_sources:[{label:'Example source',category:'misc',percentage:70.2}],risk_sources:[{category:'coinjoin',source:'publicaml:structural',score:80,hops:3}],
+  counterparties:[{id:otherAddress,label:null,category:null,transactions:5}]};
+let ws, failure = 0, historyFailure = false, badText = false, marketFailure = false, chartFailure = false, coinloreFallback = false, legacyApi = false, parentFailure = false, amlFailure = 0, amlNoData = false, amlZero = false, amlHtml = false;
+const runtimeErrors = [], requests = [], requestDetails = [];
 let holdResponses = false;
 const heldResponses = [];
 try {
@@ -71,6 +79,7 @@ try {
     if(message.method==='Fetch.requestPaused') {
       const {requestId,request} = message.params;
       const url=new URL(request.url);requests.push(url.pathname+url.search);
+      requestDetails.push({path:url.pathname,method:request.method,body:request.postData});
       let data=overview,status=failure || 200;
       if(url.pathname.endsWith('/market')) { data = chartFailure ? {...market,chart:null,warnings:['chart_unavailable']} : market; if(marketFailure) status=503; if(coinloreFallback) data={...market,quote:{...market.quote,source:'coinlore'}}; }
       else if(url.pathname.endsWith('/search')) {
@@ -80,16 +89,29 @@ try {
       else if(url.pathname.includes('/blocks/')) {
         const offset=Number(url.searchParams.get('offset') ?? 0);
         data={...block,data:{...block.data,offset,next_offset:offset ? null:25}};
+      } else if(url.pathname.endsWith('/aml')) {
+        data={...aml,address:decodeURIComponent(url.pathname.split('/')[5])};
+        if(amlNoData)data={...data,found:false,score:null,level:null,label:null,attributions:[],fund_sources:[],risk_sources:[],counterparties:[]};
+        if(amlZero)data={...data,score:0,level:'LOW'};
+        if(amlHtml)data={...data,label:'<img src=x onerror="window.injected=true">'};
+        if(amlFailure)status=amlFailure;
+      } else if(url.pathname.endsWith('/flow')) {
+        const inputOffset=Number(url.searchParams.get('input_offset')??0),outputOffset=Number(url.searchParams.get('output_offset')??0);
+        data={...flow,data:{...flow.data,input_offset:inputOffset,output_offset:outputOffset,inputs:flow.data.inputs.slice(inputOffset,inputOffset+25),outputs:flow.data.outputs.slice(outputOffset,outputOffset+25),next_input_offset:inputOffset?null:25,next_output_offset:outputOffset?null:25}};
+        if(legacyApi) status=404;
       } else if(url.pathname.includes('/transactions/') && !url.pathname.includes('/addresses/')) {
         data=structuredClone(transaction);
+        data.data.txid=url.pathname.split('/').at(-1);
         data.data.input_offset=Number(url.searchParams.get('input_offset')??0);
         data.data.output_offset=Number(url.searchParams.get('output_offset')??0);
+        if(data.data.txid===hash) {data.data.outputs=[0,1].map(index=>({index,address,kind:'p2pkh',value_sat:'1000'}));if(parentFailure)status=503;}
         if(badText) { data.data.outputs[0]={index:0,address:null,kind:'<img src=x onerror="window.injected=true">',value_sat:'1'}; data.data.outputs[1].op_return.text='<img src=x onerror="window.injected=true">'; }
       } else if(url.pathname.includes('/addresses/') && url.pathname.endsWith('/transactions')) {
-        data=history;
+        const after=url.searchParams.get('after'),start=after?historyItems.findIndex(item=>item.txid===after)+1:0;
+        const transactions=historyItems.slice(start,start+25);
+        data={...snap({address:decodeURIComponent(url.pathname.split('/')[5]),transactions,next_cursor:transactions.length===25?transactions.at(-1).txid:null}),source:'blockstream'};
         if(historyFailure) status=503;
-        if(url.searchParams.has('after')) data={...history,data:{...history.data,next_cursor:null}};
-      } else if(url.pathname.includes('/addresses/')) data=summary;
+      } else if(url.pathname.includes('/addresses/')) data={...summary,data:{...summary.data,address:decodeURIComponent(url.pathname.split('/')[5])}};
       const fulfill = () => send('Fetch.fulfillRequest',{requestId,responseCode:status,responseHeaders:[{name:'Content-Type',value:'application/json'}],
         body:Buffer.from(JSON.stringify(status===200?data:{status:'upstream_unavailable'})).toString('base64')});
       if (holdResponses) heldResponses.push(fulfill);
@@ -214,7 +236,8 @@ try {
       assert.ok(await evaluate("document.querySelector('#explorer-results > :first-child, #explorer-dashboard > :first-child').getBoundingClientRect().top-document.querySelector('#explorer-search').getBoundingClientRect().bottom>=24"),'Search has space above the information boxes');
       if(path.includes('?')) {
         assert.equal(await evaluate("document.querySelector('#explorer-dashboard').children.length"),0,'Detail pages show no overview');
-        assert.equal(requests.slice(count).filter(path=>path.endsWith('/overview') || path.endsWith('/market')).length,0,'Detail pages fetch only their entity');
+        assert.equal(requests.slice(count).filter(path=>path.endsWith('/overview')).length,0,'Detail pages do not fetch the overview');
+        assert.equal(requests.slice(count).filter(path=>path.endsWith('/market')).length,path.includes('address=')?1:0,'Address balance fetches one USD quote');
       }
       assert.equal(result.robots,path.includes('?')?'noindex, follow':'index, follow');
       if(path.includes('tx=')) { assert.match(result.text,/90071992\.54740993 BTC/); assert.match(result.text,/Hello Bitcoin 🟠 سلام/); assert.match(result.text,/Binary or non-text data/); }
@@ -225,6 +248,141 @@ try {
       }
     }
   }
+
+  async function waitFor(expression) {
+    for (let attempt=0;attempt<200;attempt++) { if(await evaluate(expression)) return; await pause(25); }
+    throw new Error('Browser state did not settle: '+expression);
+  }
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  holdResponses=true;
+  await send('Page.navigate',{url:origin+'/bitcoin-explorer/?address='+address});
+  await waitFor("document.querySelectorAll('.address-profile.address-skeleton, .address-summary.address-skeleton, .address-history.address-skeleton').length===3");
+  assert.equal(await evaluate("document.querySelectorAll('.address-history.address-skeleton .address-transaction-head').length"),15,'Address skeleton has the same 15-row structure');
+  assert.equal(await evaluate("document.querySelectorAll('.address-profile.address-skeleton .address-action').length"),2,'Copy and QR placeholders reserve their positions');
+  const skeletonCapture=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(join(tmpdir(),'qbitcoin-address-skeleton.png'),Buffer.from(skeletonCapture.data,'base64'));
+  for(let attempt=0;attempt<100 && heldResponses.length<1;attempt++)await pause(25);
+  await heldResponses.shift()();
+  for(let attempt=0;attempt<100 && heldResponses.length<2;attempt++)await pause(25);
+  assert.equal(await evaluate("document.querySelectorAll('.address-profile:not(.address-skeleton),.address-summary:not(.address-skeleton)').length"),2,'Loaded address cards stay visible while history loads');
+  assert.equal(await evaluate("document.querySelectorAll('.address-history.address-skeleton').length"),1);
+  holdResponses=false;await Promise.all(heldResponses.splice(0).map(fulfill=>fulfill()));await waitExplorer('?address='+address);
+  await waitFor("document.querySelector('.address-usd').textContent.includes('USD') && !document.querySelector('.address-usd').textContent.includes('loading')");
+  assert.equal(await evaluate("document.querySelectorAll('.address-transaction').length"),15);
+  assert.equal(await evaluate("document.querySelector('.address-name').textContent"),address.slice(0,8)+'…'+address.slice(-8));
+  assert.match(await evaluate("document.querySelector('.address-type').textContent"),/Legacy.*P2PKH/);
+  assert.match(await evaluate("document.querySelector('.address-usd').textContent"),/\(\$[\d,]+\.\d{2} USD\)/);
+  assert.equal(await evaluate("document.querySelectorAll('.transaction-direction.is-sent').length"),1);
+  assert.ok(await evaluate("document.querySelectorAll('.transaction-direction.is-received').length>0"));
+  assert.equal(await evaluate("document.querySelectorAll('.transaction-direction.is-neutral').length"),1);
+  assert.equal(await evaluate("document.querySelector('.address-txid').textContent"),txid,'Full transaction ID is visible');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.address-copy')).opacity"),'0','Copy appears on hover or keyboard focus');
+  await evaluate("document.querySelector('.address-copy').focus()");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.address-copy')).opacity"),'1');
+  await evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.copiedAddress=value}},configurable:true});document.querySelector('.address-copy').click()");
+  await waitFor('window.copiedAddress!==undefined');assert.equal(await evaluate('window.copiedAddress'),address);
+  count=requests.length;
+  await evaluate("document.querySelector('[aria-label=\"Show address QR code\"]').click()");
+  await waitFor("Boolean(document.querySelector('.address-qr-dialog canvas'))");
+  assert.equal(requests.length,count,'QR is generated locally without an API request');
+  const qrDecoded=await evaluate("(async()=>{if(typeof BarcodeDetector==='undefined')return null;return(await new BarcodeDetector({formats:['qr_code']}).detect(document.querySelector('.address-qr-dialog canvas')))[0]?.rawValue??null;})()");
+  if(qrDecoded!==null)assert.equal(qrDecoded,'bitcoin:'+address);
+  await evaluate("document.querySelector('[aria-label=\"Close QR code\"]').click()");
+  assert.equal(await evaluate("document.querySelector('.address-qr-dialog').open"),false);
+
+  assert.equal(requests.filter(path=>path.endsWith('/aml')).length,0,'AML never runs during page load, copy or QR');
+  assert.equal(await evaluate("Boolean(document.querySelector('.address-identity > .aml-check'))"),true,'AML button sits opposite the avatar');
+  assert.equal(await evaluate("document.querySelector('.aml-results').hidden"),true);
+  count=requests.length;holdResponses=true;
+  await evaluate("document.querySelector('.aml-check').click();document.querySelector('.aml-check').click()");
+  await waitFor("document.querySelector('.aml-results').getAttribute('aria-busy')==='true'");
+  assert.equal(await evaluate("document.querySelector('.aml-check').disabled"),true);
+  assert.equal(await evaluate("document.querySelectorAll('.aml-loading .aml-stats > div').length"),4,'AML loading reserves the score and stats layout');
+  for(let attempt=0;attempt<100 && heldResponses.length<1;attempt++)await pause(25);
+  holdResponses=false;await Promise.all(heldResponses.splice(0).map(fulfill=>fulfill()));
+  await waitFor("document.querySelector('.aml-results').getAttribute('aria-busy')==='false'");
+  assert.equal(requests.slice(count).filter(path=>path.endsWith('/aml')).length,1,'Double click does not duplicate an AML check');
+  assert.equal(requestDetails.at(-1).method,'POST');assert.equal(requestDetails.at(-1).body,undefined,'Only the public address route is sent');
+  assert.match(await evaluate("document.querySelector('.aml-results').textContent"),/80.*Risk score.*Example entity/);
+  assert.match(await evaluate("document.querySelector('.aml-results').textContent"),/coverage is partial/);
+  assert.equal(await evaluate("document.querySelector('.aml-risk').textContent"),'HIGH risk');
+  assert.ok(await evaluate("Boolean(document.querySelector('.aml-results a[href*=\"address=\"]'))"));
+  for(const width of [1440,390,320]) {
+    await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<500});
+    assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false,'AML results fit '+width);
+    if(width===1440||width===390){const capture=await send('Page.captureScreenshot',{format:'png'});writeFileSync(join(tmpdir(),`qbitcoin-address-aml-${width}.png`),Buffer.from(capture.data,'base64'));}
+  }
+  await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  for(const status of [404,429,503]) {
+    amlFailure=status;await evaluate("document.querySelector('.aml-check').click()");
+    await waitFor("document.querySelector('.aml-results').getAttribute('aria-busy')==='false'");
+    assert.match(await evaluate("document.querySelector('.aml-results').textContent"),status===404?/updated Rust API/:status===429?/Wait a minute/:/temporarily unavailable/);
+    assert.match(await evaluate("document.querySelector('.address-balance-amount').textContent"),/1\.23456789 BTC/);
+  }
+  amlFailure=0;amlNoData=true;await evaluate("document.querySelector('.aml-check').click()");
+  await waitFor("document.querySelector('.aml-results').getAttribute('aria-busy')==='false'");
+  assert.equal(await evaluate("document.querySelector('.aml-score strong').textContent"),'No data');
+  assert.equal(await evaluate("Boolean(document.querySelector('.aml-risk'))"),false,'Missing coverage is never labelled low risk');
+  amlNoData=false;amlZero=true;await evaluate("document.querySelector('.aml-check').click()");
+  await waitFor("document.querySelector('.aml-results').getAttribute('aria-busy')==='false'");
+  assert.equal(await evaluate("document.querySelector('.aml-score strong').textContent"),'0','A real zero score is preserved');
+  amlZero=false;amlHtml=true;await evaluate("document.querySelector('.aml-check').click()");
+  await waitFor("document.querySelector('.aml-results').getAttribute('aria-busy')==='false'");
+  assert.equal(await evaluate("Boolean(window.injected || document.querySelector('.aml-results img'))"),false,'Provider labels render as text');amlHtml=false;
+
+  count=requests.length;holdResponses=true;
+  await evaluate("document.querySelector('.address-transaction-head').click()");
+  await waitFor("document.querySelector('.transaction-flow').getAttribute('aria-busy')==='true'");
+  assert.equal(await evaluate("document.querySelectorAll('.transaction-flow .transaction-flow-side.address-skeleton').length"),2,'Expansion skeleton reserves input and output columns');
+  for(let attempt=0;attempt<100 && heldResponses.length<1;attempt++)await pause(25);
+  holdResponses=false;await Promise.all(heldResponses.splice(0).map(fulfill=>fulfill()));
+  await waitFor("document.querySelector('.transaction-flow').getAttribute('aria-busy')==='false'");
+  assert.equal(requests.slice(count).filter(path=>path.includes('/flow?')).length,1,'Expansion makes a single detail request');
+  assert.equal(await evaluate("document.querySelectorAll('.transaction-flow-side').length"),2);
+  assert.equal(await evaluate("document.querySelectorAll('.transaction-flow-side:first-child .transaction-flow-item').length"),25);
+  assert.ok(await evaluate("Boolean(document.querySelector('.transaction-flow a[href*=\"address=\"]'))"));
+  assert.ok(await evaluate("Boolean(document.querySelector('.transaction-flow a[href*=\"tx=\"]'))"));
+  count=requests.length;
+  await evaluate("document.querySelector('.address-transaction-head').click()");await pause(25);
+  await evaluate("document.querySelector('.address-transaction-head').click()");await pause(25);
+  assert.equal(requests.length,count,'Reopening loaded details reuses them');
+  await evaluate("document.querySelector('[aria-label=\"Next inputs\"]').click()");
+  await waitFor("document.querySelector('.transaction-flow').getAttribute('aria-busy')==='false' && document.querySelectorAll('.transaction-flow-side:first-child .transaction-flow-item').length===1");
+  assert.ok(requests.at(-1).includes('input_offset=25'));
+  const expandedCapture=await send('Page.captureScreenshot',{format:'png'});
+  writeFileSync(join(tmpdir(),'qbitcoin-address-expanded.png'),Buffer.from(expandedCapture.data,'base64'));
+  assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false);
+  const outputAddressSearch=await evaluate("new URL(document.querySelector('.transaction-flow-side:last-child a[href*=\"address=\"]').href).search");
+  await evaluate("document.querySelector('.transaction-flow-side:last-child a[href*=\"address=\"]').click()");await waitExplorer(outputAddressSearch);
+  assert.equal(await evaluate('location.search'),'?address='+otherAddress,'Output address opens its lookup');
+
+  legacyApi=true;await navigate('/bitcoin-explorer/?address='+address);count=requests.length;
+  await evaluate("document.querySelector('.address-transaction-head').click()");
+  await waitFor("document.querySelector('.transaction-flow').getAttribute('aria-busy')==='false'");
+  assert.equal(await evaluate("document.querySelectorAll('.transaction-flow-side').length"),2,'Legacy live API still expands inputs and outputs');
+  assert.ok(requests.slice(count).some(path=>path.includes(`/transactions/${txid}?`) && path.includes('block_hash='+hash)),'Legacy request supplies the known block hash');
+  assert.equal(requests.slice(count).filter(path=>path.includes(`/transactions/${hash}?`)).length,1,'Two inputs sharing a parent use one previous transaction request');
+  assert.equal(await evaluate("document.querySelectorAll('.transaction-flow-side:first-child a[href*=\"address=\"]').length"),2);
+  parentFailure=true;await navigate('/bitcoin-explorer/?address='+address);
+  await evaluate("document.querySelector('.address-transaction-head').click()");
+  await waitFor("document.querySelector('.transaction-flow').getAttribute('aria-busy')==='false'");
+  assert.match(await evaluate("document.querySelector('.transaction-flow').textContent"),/Input address could not load/);
+  assert.ok(await evaluate("document.querySelectorAll('.transaction-flow-side:last-child .transaction-flow-item').length>0"),'Outputs remain visible if a previous transaction fails');
+  legacyApi=false;parentFailure=false;
+
+  await navigate('/bitcoin-explorer/?address='+address);
+  const pagedIds=[];
+  for(const size of [15,15,1]) {
+    const ids=await evaluate("[...document.querySelectorAll('.address-txid')].map(node=>node.textContent)");
+    assert.equal(ids.length,size);pagedIds.push(...ids);
+    const nextSearch=await evaluate("(()=>{const next=[...document.querySelectorAll('.address-history nav a')].find(link=>link.textContent==='Older transactions');return next?new URL(next.href).search:null})()");
+    if(size===1)assert.equal(nextSearch,null);
+    else {assert.ok(nextSearch);await evaluate("[...document.querySelectorAll('.address-history nav a')].find(link=>link.textContent==='Older transactions').click()");await waitExplorer(nextSearch);}
+  }
+  assert.deepEqual(pagedIds,historyItems.map(item=>item.txid),'All 31 transactions appear once across 15-row pages');
+  marketFailure=true;await navigate('/bitcoin-explorer/?address='+address);
+  await waitFor("document.querySelector('.address-usd').textContent==='(USD value unavailable)'");
+  assert.match(await evaluate("document.querySelector('.address-balance').textContent"),/1\.23456789 BTC/);marketFailure=false;
 
   await navigate('/bitcoin-explorer/');
   const dashboard = await evaluate(`({text:document.querySelector('#explorer-dashboard').innerText,blocks:document.querySelectorAll('#recent-blocks tbody tr').length,txs:document.querySelectorAll('#recent-transactions tbody tr').length,chart:document.querySelector('svg.price-chart polyline')?.getAttribute('stroke'),hero:!!document.querySelector('.page-hero')})`);
@@ -256,7 +414,7 @@ try {
   assert.ok(result.links.some(link=>link.text==='Previous 25'));assert.ok(!result.links.some(link=>link.text==='Next 25'));
   result=await navigate('/bitcoin-explorer/?tx='+txid+'&input_offset=25&output_offset=25');
   assert.equal(result.links.filter(link=>link.text==='Previous 25').length,2);
-  result=await navigate('/bitcoin-explorer/?address='+address+'&after='+txid);
+  result=await navigate('/bitcoin-explorer/?address='+address+'&after='+historyItems[29].txid);
   assert.ok(result.links.some(link=>link.text==='Newest transactions'));assert.ok(!result.links.some(link=>link.text==='Older transactions'));
   historyFailure=true;result=await navigate('/bitcoin-explorer/?address='+address);
   assert.match(result.text,/1\.23456789 BTC/);assert.match(result.text,/History unavailable/);historyFailure=false;
@@ -276,7 +434,8 @@ try {
     await waitExplorer(search);
     assert.ok(requests.slice(count).some(path=>path.includes('/search?q='+query)));
     assert.equal(await evaluate("document.querySelector('#explorer-dashboard').children.length"),0,'Search opens a detail page without overview boxes');
-    assert.equal(requests.slice(count).filter(path=>path.endsWith('/overview') || path.endsWith('/market')).length,0);
+    assert.equal(requests.slice(count).filter(path=>path.endsWith('/overview')).length,0);
+    assert.equal(requests.slice(count).filter(path=>path.endsWith('/market')).length,query===address?1:0);
     assert.equal(await evaluate("document.querySelectorAll('.skeleton-panel').length"),0);
   }
   if(process.env.EXPLORER_TEST_LIVE==='1') {

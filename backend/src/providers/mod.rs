@@ -103,6 +103,7 @@ pub struct Providers {
     tatum_key: Option<HeaderValue>,
     next_id: AtomicU64,
     requests: Semaphore,
+    aml_requests: Semaphore,
 }
 
 impl Providers {
@@ -168,6 +169,7 @@ impl Providers {
             tatum_key,
             next_id: AtomicU64::new(1),
             requests: Semaphore::new(4),
+            aml_requests: Semaphore::new(1),
         }
     }
 
@@ -321,6 +323,19 @@ impl Providers {
             }
         }
         result
+    }
+
+    pub async fn public_aml(&self, address: &str) -> Result<Value, Error> {
+        // AML checks have their own small queue so a slow check cannot occupy the RPC slots.
+        let _permit = tokio::time::timeout(Duration::from_secs(3), self.aml_requests.acquire())
+            .await
+            .map_err(|_| Error::Unavailable)?
+            .map_err(|_| Error::Unavailable)?;
+        let response = self.client.post("https://intelapi.publicaml.org/v2/enrich")
+            .timeout(Duration::from_secs(20))
+            .json(&json!({"addresses":[{"wallet_address":address,"chain":"BTC"}],"include":["risk","axes","source_of_funds","counterparties"],"top_n":5}))
+            .send().await.map_err(|_| Error::Unavailable)?;
+        bounded_json(response, 128 * 1024, false).await
     }
 }
 

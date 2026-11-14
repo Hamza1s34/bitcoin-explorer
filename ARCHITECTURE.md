@@ -148,6 +148,26 @@ balances, paginated confirmed address history and one bounded ten-block summary
 response (with RPC fallback). All provider requests go
 through the Rust backend; no wallet secrets or RPC credentials reach the browser.
 
+Address lookup displays 15 confirmed transactions per page while preserving the
+existing 25-item API contract. Its next cursor is the last displayed transaction.
+Expanded rows request paginated input/output details through Rust from Blockstream
+Esplora; these public snapshots use `tx-flow:{txid}` under the existing mainnet
+Redis prefix, expire after 15 seconds and never serve expired or failed loads.
+The frontend supports older deployed APIs by resolving only displayed previous
+outputs through the Rust transaction API, with four concurrent requests and a
+document-scoped, 64-entry cache of immutable output pages.
+
+As requested on 2026-11-14, address cards provide an explicit **Check AML** action.
+Only that action calls the Rust `POST /api/v1/explorer/addresses/{address}/aml`
+endpoint, which validates a Bitcoin mainnet public address before querying the
+keyless PublicAML `https://intelapi.publicaml.org/v2/enrich` API. No automatic
+checks, polling, retries or AML caching occur. Responses are bounded to 128 KiB,
+validated and reduced to a score, risk level, attribution, funding/risk sources
+and at most five counterparties. Missing coverage remains unscored. Provider
+requests have a 20-second deadline and one separate concurrency slot, so a slow
+AML check cannot consume blockchain RPC slots. The UI identifies PublicAML as
+the source and explains its limited coverage; no wallet secrets are involved.
+
 The explorer market endpoint uses the official keyless CoinMarketCap BTC/USD quote endpoint,
 with CoinLore as a bounded fallback, and Kraken
 BTC/USD hourly candles. These fixed public HTTPS feeds receive no user search

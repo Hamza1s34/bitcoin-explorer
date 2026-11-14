@@ -1,9 +1,38 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { api, ApiError, btc, compact, decimal, explorerUrl, number, readRoute, readSearchQuery, searchInput, snapshot, time } from '../site/assets/explorer-core.mjs';
+import { addressHistoryPage, usd } from '../site/assets/explorer-address.mjs';
 
 const hash = '0123456789abcdef'.repeat(4);
 const address = '1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa';
+
+test('address USD estimates use current decimal prices and round exactly to cents', () => {
+  assert.equal(usd('100000000', '85328.85'), '$85,328.85');
+  assert.equal(usd('9007199254740993', '1'), '$90,071,992.55');
+  assert.equal(usd('500000', '1'), '$0.01');
+  assert.equal(usd('499999', '1'), '$0.00');
+  assert.equal(usd('0', '85328.85'), '$0.00');
+  assert.equal(usd('-100000000', '85328.85'), '-$85,328.85');
+  for (const price of ['NaN', 'Infinity', '1e5', '-1']) assert.throws(() => usd('1', price));
+});
+
+test('15-row address pages continue after the last displayed transaction without skipping provider rows', () => {
+  const items = Array.from({length: 31}, (_, i) => ({txid: i.toString(16).padStart(64, '0')}));
+  const seen = [];
+  let start = 0;
+  while (start < items.length) {
+    const providerPage = items.slice(start, start + 25);
+    const page = addressHistoryPage({transactions: providerPage, next_cursor: providerPage.length === 25 ? providerPage.at(-1).txid : null});
+    assert.ok(page.transactions.length <= 15);
+    seen.push(...page.transactions);
+    if (page.next === null) break;
+    start = items.findIndex(item => item.txid === page.next) + 1;
+  }
+  assert.deepEqual(seen, items);
+  assert.deepEqual(addressHistoryPage({transactions: [], next_cursor: null}), {transactions: [], next: null});
+  assert.throws(() => addressHistoryPage({transactions: items, next_cursor: null}), ApiError);
+  assert.throws(() => addressHistoryPage({transactions: [], next_cursor: 'bad'}), ApiError);
+});
 
 test('market decimals and compact units remain exact without scientific notation', () => {
   assert.equal(decimal('1700153768948.50'), '1,700,153,768,948.50');

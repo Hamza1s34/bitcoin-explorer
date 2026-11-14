@@ -539,6 +539,12 @@ pub struct IndexedOutput {
 }
 #[derive(Deserialize)]
 pub struct IndexedInput {
+    #[serde(default)]
+    pub txid: Option<String>,
+    #[serde(default)]
+    pub vout: Option<u32>,
+    #[serde(default)]
+    pub is_coinbase: bool,
     pub prevout: Option<IndexedOutput>,
 }
 #[derive(Deserialize)]
@@ -629,6 +635,125 @@ pub struct AddressHistory {
     pub address: String,
     pub transactions: Vec<AddressTransaction>,
     pub next_cursor: Option<String>,
+}
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct FlowItem {
+    pub address: Option<String>,
+    pub txid: Option<String>,
+    pub index: usize,
+    // Coinbase has no previous output value.
+    pub value_sat: Option<String>,
+    pub coinbase: bool,
+}
+#[derive(Clone, Serialize, Deserialize)]
+pub struct TransactionFlow {
+    pub txid: String,
+    pub inputs: Vec<FlowItem>,
+    pub outputs: Vec<FlowItem>,
+    pub input_count: usize,
+    pub output_count: usize,
+    pub input_offset: usize,
+    pub output_offset: usize,
+    pub next_input_offset: Option<usize>,
+    pub next_output_offset: Option<usize>,
+}
+impl IndexedTransaction {
+    pub fn flow(&self, expected: &str) -> Result<TransactionFlow, Error> {
+        if self.txid != expected
+            || protocol::hash(&self.txid).is_none()
+            || self.vin.is_empty()
+            || self.vout.is_empty()
+            || self.vin.len() > 100_000
+            || self.vout.len() > 100_000
+            || self.weight == 0
+            || self.weight > 4_000_000
+            || self.fee > protocol::MAX_MONEY_SAT
+        {
+            return Err(Error::InvalidResponse);
+        }
+        let valid_output = |output: &IndexedOutput| {
+            output.value <= protocol::MAX_MONEY_SAT
+                && output
+                    .scriptpubkey_address
+                    .as_ref()
+                    .is_none_or(|address| protocol::address(address).is_some())
+        };
+        let mut input_total = 0u64;
+        let mut inputs = Vec::with_capacity(self.vin.len());
+        for input in &self.vin {
+            if input.is_coinbase {
+                if self.vin.len() != 1 || input.prevout.is_some() {
+                    return Err(Error::InvalidResponse);
+                }
+                inputs.push(FlowItem {
+                    address: None,
+                    txid: None,
+                    index: 0,
+                    value_sat: None,
+                    coinbase: true,
+                });
+                continue;
+            }
+            let output = input
+                .prevout
+                .as_ref()
+                .filter(|output| valid_output(output))
+                .ok_or(Error::InvalidResponse)?;
+            let txid = input
+                .txid
+                .as_ref()
+                .filter(|id| protocol::hash(id).is_some())
+                .ok_or(Error::InvalidResponse)?;
+            let index = input
+                .vout
+                .filter(|index| *index < 100_000)
+                .ok_or(Error::InvalidResponse)?;
+            input_total = input_total
+                .checked_add(output.value)
+                .filter(|total| *total <= protocol::MAX_MONEY_SAT)
+                .ok_or(Error::InvalidResponse)?;
+            inputs.push(FlowItem {
+                address: output.scriptpubkey_address.clone(),
+                txid: Some(txid.clone()),
+                index: index as usize,
+                value_sat: Some(output.value.to_string()),
+                coinbase: false,
+            });
+        }
+        let mut output_total = 0u64;
+        let mut outputs = Vec::with_capacity(self.vout.len());
+        for (index, output) in self.vout.iter().enumerate() {
+            if !valid_output(output) {
+                return Err(Error::InvalidResponse);
+            }
+            output_total = output_total
+                .checked_add(output.value)
+                .filter(|total| *total <= protocol::MAX_MONEY_SAT)
+                .ok_or(Error::InvalidResponse)?;
+            outputs.push(FlowItem {
+                address: output.scriptpubkey_address.clone(),
+                txid: None,
+                index,
+                value_sat: Some(output.value.to_string()),
+                coinbase: false,
+            });
+        }
+        if !self.vin[0].is_coinbase && input_total.checked_sub(output_total) != Some(self.fee) {
+            return Err(Error::InvalidResponse);
+        }
+        Ok(TransactionFlow {
+            txid: expected.into(),
+            input_count: inputs.len(),
+            output_count: outputs.len(),
+            inputs,
+            outputs,
+            input_offset: 0,
+            output_offset: 0,
+            next_input_offset: None,
+            next_output_offset: None,
+        })
+    }
 }
 
 pub fn page_slice<T: Clone>(items: &[T], offset: usize) -> Result<(Vec<T>, Option<usize>), Error> {
@@ -772,6 +897,46 @@ mod tests {
         raw.status.confirmed = true;
         raw.vout[0].value = u64::MAX;
         assert!(raw.summary(address).is_err());
+    }
+
+    #[test]
+    fn indexed_flow_checks_prevouts_mainnet_amounts_and_coinbase() {
+        let address = "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa";
+        let txid = "ab".repeat(32);
+        let valid = json!({"txid":txid,"fee":100,"weight":400,"status":{"confirmed":true,"block_height":1,"block_hash":"cd".repeat(32),"block_time":123},"vin":[{"txid":"ef".repeat(32),"vout":1,"is_coinbase":false,"prevout":{"value":2000,"scriptpubkey_address":address}}],"vout":[{"value":1900,"scriptpubkey_address":address}]});
+        let raw: IndexedTransaction = serde_json::from_value(valid.clone()).unwrap();
+        let flow = raw.flow(&txid).unwrap();
+        assert_eq!(flow.inputs[0].address.as_deref(), Some(address));
+        assert_eq!(flow.inputs[0].value_sat.as_deref(), Some("2000"));
+        assert_eq!(flow.inputs[0].index, 1);
+        assert_eq!(flow.outputs[0].value_sat.as_deref(), Some("1900"));
+        assert!(raw.flow(&"cd".repeat(32)).is_err());
+        for case in 0..8 {
+            let mut value = valid.clone();
+            match case {
+                0 => value["vin"][0]["prevout"] = json!(null),
+                1 => value["vin"][0]["txid"] = json!("bad"),
+                2 => value["vin"][0]["vout"] = json!(100_000),
+                3 => {
+                    value["vin"][0]["prevout"]["scriptpubkey_address"] =
+                        json!("mipcBbFg9gMiCh81Kj8tqqdgoZub1ZJRfn")
+                }
+                4 => value["vout"][0]["value"] = json!(u64::MAX),
+                5 => value["fee"] = json!(99),
+                6 => value["vin"][0]["is_coinbase"] = json!(true),
+                _ => value["vin"] = json!([]),
+            }
+            let raw: IndexedTransaction = serde_json::from_value(value).unwrap();
+            assert!(raw.flow(&txid).is_err());
+        }
+        let mut value = valid;
+        value["vin"] = json!([{"is_coinbase":true,"prevout":null}]);
+        value["fee"] = json!(0);
+        let raw: IndexedTransaction = serde_json::from_value(value).unwrap();
+        let flow = raw.flow(&txid).unwrap();
+        assert!(flow.inputs[0].coinbase);
+        assert!(flow.inputs[0].value_sat.is_none());
+        assert!(flow.inputs[0].txid.is_none());
     }
 
     #[test]

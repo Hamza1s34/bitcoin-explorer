@@ -20,6 +20,17 @@ local backend changes are not included. Press **Ctrl+C** to stop it.
 To use a locally running Rust API instead, run `npm --prefix frontend run dev`;
 `API_PROXY_TARGET` can select another API origin.
 
+Address lookups show an avatar, full address with copy/QR actions, BTC/USD balance,
+summary and 15 confirmed transactions per page. Each transaction expands lazily
+into paginated inputs and outputs. The new Rust flow endpoint avoids individual
+prevout requests; older deployed APIs use a bounded transaction-API fallback.
+The **Check AML** button beside the avatar runs only on click through the new Rust
+`POST /api/v1/explorer/addresses/{address}/aml` endpoint and displays a PublicAML
+assessment. This new endpoint requires the updated backend; `dev:live` uses
+whatever backend version is currently deployed. Missing AML coverage is shown
+as unscored, and no AML request runs when opening an address, copying it or
+generating its QR code.
+
 Explorer browser tests start their own temporary Node/Vite server and use API
 fixtures, so they need neither Docker nor a running API:
 
