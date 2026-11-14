@@ -77,7 +77,7 @@ test('static links resolve to existing pages or documented API endpoints', () =>
     for (const [, href] of html.matchAll(/href="([^"]+)"/g)) {
       if (href.startsWith('#')) {
         assert.ok(html.includes(`id="${href.slice(1)}"`), `${file}: ${href}`);
-      } else if (href === 'mailto:info@qbitcoin.live' || href === 'https://status.qbitcoin.live') {
+      } else if (['mailto:info@qbitcoin.live', 'https://status.qbitcoin.live', 'https://github.com/Hamza1s34/bitcoin-explorer'].includes(href)) {
         continue;
       } else if (href.startsWith('/api/')) {
         assert.ok(['/api/v1/health', '/api/v1/ready', '/api/v1/tools'].includes(href));

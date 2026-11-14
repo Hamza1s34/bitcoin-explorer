@@ -21,5 +21,11 @@
     "@types/node": "22.20.5",
     "typescript": "7.0.2",
     "vite": "8.3.2"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Hamza1s34/bitcoin-explorer.git"
+  },
+  "homepage": "https://qbitcoin.live"
 }

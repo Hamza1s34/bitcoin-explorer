@@ -1,0 +1,19 @@
+# Only exact public test vectors are exempt; default detectors remain enabled.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Published BIP32 extended private-key test vectors"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)(backend/local-tools/tests/tools\.rs|frontend/tests/tools-browser\.mjs)$''']
+regexes = [
+  '''^xprv9s21ZrQH143K3QTDL4LXw2F7HEK3wJUD2nW2nRk4stbPy6cq3jPPqjiChkVvvNKmPGJxWUtg6LnF5kejMRNNU3TGtRBeJgk33yuGBxrMPHi$''',
+]
+
+[[allowlists]]
+description = "SHA256 of the public brain-wallet test phrase"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''(^|/)frontend/tests/tools-browser\.mjs$''']
+regexes = ['''^ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad$''']
