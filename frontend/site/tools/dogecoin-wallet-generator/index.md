@@ -8,6 +8,12 @@ Mode: Runs locally.
 
 Dogecoin addresses and transactions belong to their own network. This tool uses the Dogecoin BIP44 coin type and legacy mainnet address prefix.
 
+## How to use this tool
+
+1. Select the Dogecoin network
+2. Create keys on your device
+3. Verify your backup and receiving address
+
 ## Supported behavior
 
 Dogecoin mainnet legacy addresses, BIP44 account 0.
@@ -19,5 +25,11 @@ Download the displayed result locally as {schema_version: 1, tool, result}. Inpu
 ## Security and privacy
 
 Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. These key tools have not received an independent security audit; do not use it with real funds.
+
+## Related tools
+
+- [Bitcoin explorer](https://qbitcoin.live/bitcoin-explorer/index.md): Public mainnet addresses, transaction IDs and blocks only. Never enter wallet secrets.
+- [Bitcoin Wallet Generator & Creator](https://qbitcoin.live/tools/bitcoin-wallet-generator/index.md)
+- [Ethereum Wallet Generator & Creator](https://qbitcoin.live/tools/ethereum-wallet-generator/index.md)
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

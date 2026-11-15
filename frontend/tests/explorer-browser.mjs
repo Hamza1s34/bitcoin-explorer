@@ -133,6 +133,27 @@ try {
     }
     await evaluate('document.fonts.ready');
   }
+  await send('Emulation.setScriptExecutionDisabled',{value:true});
+  await send('Emulation.setDeviceMetricsOverride',{width:390,height:1000,deviceScaleFactor:1,mobile:true});
+  const beforeStaticGuides = requests.length;
+  for (const path of ['/bitcoin-explorer/','/tools/bitcoin-balance-checker/','/tools/bitcoin-fee-estimator/','/tools/btc-satoshi-converter/','/tools/bip39-seed-phrase-generator/','/tools/evm-wallet-generator/']) {
+    await publicPage(path);
+    assert.equal(await evaluate('document.documentElement.scrollWidth>innerWidth'),false,path+' without JavaScript');
+    assert.equal(await evaluate("(()=>{const h=document.querySelector('main h1'),r=h.getBoundingClientRect();return r.width>10 && r.height>10 && getComputedStyle(h).visibility==='visible'})()"),true,path+' has a visible heading');
+    const text = await evaluate("document.querySelector('main').innerText");
+    assert.match(text,/How to use/);
+    assert.match(text,/Bitcoin explorer/i);
+    await evaluate("document.querySelector('main details summary').click()");
+    assert.equal(await evaluate("document.querySelector('main details').open"),true,path+' FAQ opens without page JavaScript');
+    if (path === '/bitcoin-explorer/') {
+      assert.match(text,/Bitcoin transaction lookup/);
+      assert.equal(await evaluate("document.querySelector('.explorer-example a').getAttribute('href')"),'/bitcoin-explorer/?block=0');
+      const capture = await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});
+      writeFileSync(join(tmpdir(),'qbitcoin-explorer-seo-nojs-390.png'),Buffer.from(capture.data,'base64'));
+    }
+  }
+  assert.equal(requests.length,beforeStaticGuides,'Static guidance makes no blockchain requests');
+  await send('Emulation.setScriptExecutionDisabled',{value:false});
   for (const width of [1440,768,390,320]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:width<500});
     for (const path of ['/','/bitcoin-wallet/','/products/','/features/','/about/','/privacy-policy/','/terms/','/contact/','/features/blockchain-search/','/features/local-wallet-creation/','/features/transaction-inspection/','/features/payment-requests/','/features/bitcoin-conversions/']) {

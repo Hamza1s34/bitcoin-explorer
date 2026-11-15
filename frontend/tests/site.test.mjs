@@ -63,10 +63,48 @@ test('public pages are static, accessible and have unique metadata', () => {
     const structured = JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)?.[1] ?? 'null');
     assert.equal(structured?.['@context'],'https://schema.org');
     assert.equal(structured.url,canonical);
+    if (isToolOverview || file === join(site,'bitcoin-explorer/index.html')) {
+      assert.equal(structured.mainEntity?.['@type'],'WebApplication',file);
+      assert.equal(structured.mainEntity.url,canonical,file);
+      assert.equal(structured.breadcrumb?.['@type'],'BreadcrumbList',file);
+      const trail = structured.breadcrumb.itemListElement;
+      assert.equal(trail.length,isToolOverview ? 3 : 2,file);
+      assert.equal(trail.at(-1).item,canonical,file);
+      trail.forEach((item,i)=>{
+        assert.equal(item['@type'],'ListItem',file);
+        assert.equal(item.position,i+1,file);
+        assert.ok(item.name && item.item.startsWith('https://qbitcoin.live/'),file);
+      });
+      assert.match(html,/<nav class="breadcrumb(?: tool-breadcrumb)?" aria-label="Breadcrumb">/);
+    }
     assert.match(html, /name="twitter:card"/);
     assert.doesNotMatch(html, /Development preview|Development tools|Status: development|In development|planned wallet|roadmap/i);
     for (const [, src] of html.matchAll(/<img[^>]+src="([^"]+)"/g)) {
       assert.ok(existsSync(join(site, src)), `${file}: ${src}`);
+    }
+  }
+});
+
+test('explorer and tool guidance is present in the initial HTML before the footer', () => {
+  const explorer = readFileSync(join(site,'bitcoin-explorer/index.html'),'utf8').split('<main id="main">')[1].split('</main>')[0];
+  assert.match(explorer,/<h1>Bitcoin Block Explorer<\/h1>/);
+  assert.match(explorer,/Bitcoin transaction lookup/);
+  assert.match(explorer,/Bitcoin address balance and history/);
+  assert.match(explorer,/href="\/bitcoin-explorer\/\?block=0"/);
+  assert.match(explorer,/href="\/tools\/bitcoin-fee-estimator\/"/);
+  assert.match(explorer,/Never enter a seed phrase or private key/);
+  for (const file of htmlFiles(join(site,'tools')).filter(file=>file !== join(site,'tools/index.html'))) {
+    const main = readFileSync(file,'utf8').split('<main id="main">')[1].split('</main>')[0];
+    assert.match(main,/<h2>About this tool<\/h2>/,file);
+    assert.match(main,/<h2>How to use the [^<]+<\/h2>/,file);
+    assert.match(main,/<ol><li>[^<]+<\/li>/,file);
+    assert.match(main,/href="\/bitcoin-explorer\/"/,file);
+  }
+  for (const slug of ['bitcoin-balance-checker','bitcoin-fee-estimator','bip39-seed-phrase-generator','btc-satoshi-converter','bitcoin-halving-countdown','evm-wallet-generator']) {
+    const html = readFileSync(join(site,'tools',slug,'index.html'),'utf8');
+    const markdown = readFileSync(join(site,'tools',slug,'index.md'),'utf8');
+    for (const [,question] of html.matchAll(/<summary>([^<]+)<\/summary>/g)) {
+      assert.ok(markdown.includes(question.replaceAll('&amp;','&').replaceAll('&quot;','"')),`${slug}: ${question}`);
     }
   }
 });

@@ -8,6 +8,12 @@ Mode: Runs locally.
 
 Fiat conversion uses your supplied BTC price and currency code; this tool does not fetch a live price. A displayed estimate does not include every exchange spread, trading fee or market movement.
 
+## How to use this tool
+
+1. Select the fiat currency and supply a BTC price
+2. Enter the BTC amount
+3. Review the rounded fiat value
+
 ## Supported behavior
 
 Uses your supplied price with 2 decimal currency units, rounded half up. No live price feed or trading-fee adjustment.
@@ -19,5 +25,11 @@ Download the displayed result locally as {schema_version: 1, tool, result}. Inpu
 ## Security and privacy
 
 Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
+
+## Related tools
+
+- [Bitcoin explorer](https://qbitcoin.live/bitcoin-explorer/index.md): Public mainnet addresses, transaction IDs and blocks only. Never enter wallet secrets.
+- [BTC to Satoshi Converter](https://qbitcoin.live/tools/btc-satoshi-converter/index.md)
+- [Bech32 / Bech32m Encoder Decoder](https://qbitcoin.live/tools/bech32-decoder/index.md)
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

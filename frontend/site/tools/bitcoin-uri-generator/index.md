@@ -8,6 +8,12 @@ Mode: Runs locally.
 
 A payment URI describes a requested payment. Wallet compatibility and address network must be checked, and the payer should still review the destination and amount in their wallet.
 
+## How to use this tool
+
+1. Choose the receiving address
+2. Set any optional amount and label
+3. Review the request in a compatible wallet
+
 ## Supported behavior
 
 Use the labeled inputs on the HTML page and review the result.
@@ -19,5 +25,11 @@ Download the displayed result locally as {schema_version: 1, tool, result}. Inpu
 ## Security and privacy
 
 Calculations run locally. Check the network and inputs. Estimates of fees, policy acceptance, prices and future block timing are not guarantees.
+
+## Related tools
+
+- [Bitcoin explorer](https://qbitcoin.live/bitcoin-explorer/index.md): Public mainnet addresses, transaction IDs and blocks only. Never enter wallet secrets.
+- [Bitcoin Address Generator](https://qbitcoin.live/tools/bitcoin-address-generator/index.md)
+- [UTXO Checker](https://qbitcoin.live/tools/bitcoin-utxo-checker/index.md)
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)

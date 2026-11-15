@@ -8,6 +8,12 @@ Mode: Runs locally.
 
 A valid BIP39 checksum can catch some transcription mistakes. It cannot prove that a phrase is safe, privately generated, backed up correctly, or associated with a funded wallet.
 
+## How to use this tool
+
+1. Use the supported English word list
+2. Check the word count and checksum locally
+3. Review any error without transmitting the phrase
+
 ## Supported behavior
 
 English BIP39 only. A valid checksum does not establish safety or ownership.
@@ -19,5 +25,11 @@ Download the displayed result locally as {schema_version: 1, tool, result}. Inpu
 ## Security and privacy
 
 Sensitive inputs and calculations stay on your device. No secrets are sent to the backend or saved in browser storage. Clear the form and result when finished. These key tools have not received an independent security audit; do not use it with real funds.
+
+## Related tools
+
+- [Bitcoin explorer](https://qbitcoin.live/bitcoin-explorer/index.md): Public mainnet addresses, transaction IDs and blocks only. Never enter wallet secrets.
+- [Bitcoin Wallet Generator & Creator](https://qbitcoin.live/tools/bitcoin-wallet-generator/index.md)
+- [Ethereum Wallet Generator & Creator](https://qbitcoin.live/tools/ethereum-wallet-generator/index.md)
 
 [Security model](https://qbitcoin.live/security/index.md) · [QBitcoin home](https://qbitcoin.live/index.md)
